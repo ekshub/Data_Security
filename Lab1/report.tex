@@ -1,0 +1,667 @@
+\documentclass[a4paper]{article}
+
+\usepackage{ctex}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{pifont}
+\usepackage{enumitem}
+
+\geometry{a4paper,left=2.3cm,right=2.3cm,top=2.7cm,bottom=2.7cm}
+\definecolor{paperblue}{RGB}{36,78,128}
+\definecolor{codegray}{RGB}{246,248,250}
+
+\lstset{
+language=Python,
+breaklines=true,
+basicstyle=\small\ttfamily,
+keywordstyle=\color{blue!70}\bfseries,
+commentstyle=\color{green!45!black},
+stringstyle=\color{purple!70!black},
+numbers=left,
+numberstyle=\tiny\color{gray},
+frame=single,
+backgroundcolor=\color{codegray},
+showstringspaces=false,
+tabsize=4,
+captionpos=b
+}
+
+\makeatletter
+\@addtoreset{lstlisting}{section}
+\@ifundefined{thelstlisting}
+  {\newcommand{\thelstlisting}{\thesection.\arabic{lstlisting}}}
+  {\renewcommand{\thelstlisting}{\thesection.\arabic{lstlisting}}}
+\makeatother
+
+\pagestyle{fancy}
+\lhead{\kaishu \leftmark}
+\rhead{\kaishu 数据安全实验报告}
+\lfoot{}
+\cfoot{\thepage\ of \pageref{LastPage}}
+\rfoot{}
+\renewcommand{\headrulewidth}{0.1pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+\renewcommand{\contentsname}{目录}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\lstlistingname}{代码清单}
+\renewcommand{\today}{\number\year 年 \number\month 月 \number\day 日}
+
+\begin{titlepage}
+    \begin{center}
+    \fbox{\begin{minipage}[c][3cm][c]{0.8\textwidth}\centering\Large 南开大学校徽占位\end{minipage}}\\[1cm]
+    \vspace{20mm}
+        \textbf{\huge\kaishu{计算机学院和密码与网络空间安全学院}}\\[0.5cm]
+        \textbf{\huge\kaishu{《数据安全》课程作业}}\\[2.3cm]
+        \textbf{\Huge\kaishu{半同态加密应用实践}}\\[0.4cm]
+        \textbf{\Large\kaishu{基于 Paillier 的隐私信息获取}}
+
+        \vspace{\fill}
+
+    \textsc{\LARGE \kaishu{姓名\ :\ 请填写}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{学号\ :\ 请填写}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{专业\ :\ 请填写}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{指导教师\ :\ 请填写}}\\[0.5cm]
+
+    \vfill
+    {\Large \today}
+    \end{center}
+\end{titlepage}
+
+\renewcommand{\thefigure}{\thesection{}.\arabic{figure}}
+
+\clearpage
+\tableofcontents
+\newpage
+
+\section{实验要求}
+
+本次实验围绕 Paillier 半同态加密算法展开，主要要求如下：
+
+\begin{enumerate}
+  \item 基于 Paillier 算法实现隐私信息获取：客户端需要从服务器给定的 $m$ 个消息中获取其中一个，同时不得向服务器泄露自己获取的是哪个消息，并且客户端能够完成获取消息的解密。
+  \item 扩展实验：客户端保存对称密钥 $k$，服务器端存储 $m$ 个由对称密钥 $k$ 加密得到的密文，客户端通过隐私信息获取方法得到指定密文后，能够解密得到对应的明文。
+\end{enumerate}
+
+\section{GitHub 仓库}
+
+本次实验的有关代码、截图和实验报告均整理在同一实验目录中。核心内容包括 Paillier 同态性质验证、基于 Paillier 的隐私信息获取、AES-GCM 密文存储扩展实验以及进阶正确性和性能测试。若需要提交到远程仓库，可将本实验目录整体上传至 GitHub，并在此处填写仓库链接：
+
+\begin{center}
+  \textbf{GitHub 仓库链接：请填写}
+\end{center}
+
+\section{实验方法概述}
+
+本实验按照“算法验证、协议实现、扩展应用、进阶分析”的顺序完成。首先使用 Paillier 的开源实现验证加法同态和标量乘法；然后自行实现 Paillier 的密钥生成、加密、解密和同态计算，并在此基础上构造隐私信息获取协议；最后将 AES-GCM 对称加密与 Paillier 隐私信息获取结合，实现服务器端密文存储和客户端私密查询。
+
+整体实现思路如表 \ref{tab:method} 所示。
+
+\begin{table}[H]
+  \centering
+  \caption{实验方法概述}
+  \label{tab:method}
+  \begin{tabularx}{0.95\textwidth}{lX}
+    \toprule
+    模块 & 方法说明 \\
+    \midrule
+    同态性质验证 & 验证 Paillier 支持密文加法和密文与明文标量相乘，不支持任意密文乘密文。 \\
+    基础隐私信息获取 & 客户端构造只在目标位置为 1 的选择向量，并将选择向量逐项加密后交给服务器同态计算。 \\
+    AES 扩展实验 & 服务器保存 AES-GCM 密文记录，客户端通过 Paillier PIR 取回目标密文，再用本地密钥解密。 \\
+    进阶分析 & 验证全位置正确性、Paillier 随机加密带来的查询隐私、不同数据规模下的性能表现以及 AES-GCM 篡改检测。 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{实验原理}
+
+\subsection{同态加密}
+
+同态加密（Homomorphic Encryption, HE）是一类特殊的加密算法，它允许使用者直接在密文上进行计算。密文计算结果经过解密后，与直接在明文上进行相同计算的结果一致。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth,trim=0 0 0 80bp,clip]{figures/p1.png}
+  \caption{同态加密原理}
+\end{figure}
+
+同态加密主要有以下几种类型：
+
+\begin{itemize}
+  \item 加法同态：如果加密函数 $E$ 满足 $E(m_1)\cdot E(m_2)=E(m_1+m_2)$，则称该加密方案具有加法同态性。
+  \item 标量乘同态：如果加密函数 $E$ 满足 $E(m)^k=E(km)$，则可以通过密文幂运算实现明文数乘。
+  \item 全同态：如果一个加密方案能够支持任意加法和乘法组合计算，则称为全同态加密。
+\end{itemize}
+
+本实验使用的 Paillier 算法是加法同态加密算法，支持密文加法和密文标量乘法，但不支持任意两个密文直接相乘。
+
+\subsection{半同态加密}
+
+半同态加密（Semi-Homomorphic Encryption）是同态加密的一种特殊形式。它只支持某一种特定类型的同态计算，通常是加法同态或乘法同态，而不能像全同态加密那样支持任意计算。
+
+以加法同态为例，设加密函数为 $E$，解密函数为 $D$。对于两个明文 $m_1$ 和 $m_2$，分别加密得到 $c_1=E(m_1)$ 和 $c_2=E(m_2)$，在密文上计算 $c=c_1\cdot c_2$，再进行解密，有：
+
+\[
+D(c)=D(c_1\cdot c_2)=m_1+m_2
+\]
+
+因此，在隐私保护数据聚合、隐私查询等场景中，半同态加密可以让服务器在看不到明文的情况下完成部分计算任务。
+
+\subsection{Paillier 算法}
+
+Paillier 算法是一种典型的加法同态公钥加密算法，其安全性基于数论困难问题。其主要流程如下：
+
+\begin{enumerate}
+  \item 密钥生成：选取两个大素数 $p$ 和 $q$，计算 $n=pq$，$\lambda=lcm(p-1,q-1)$，通常取 $g=n+1$，并计算 $\mu=L(g^\lambda\bmod n^2)^{-1}\bmod n$，其中 $L(x)=\frac{x-1}{n}$。
+  \item 加密：对于明文 $m$，随机选择与 $n$ 互素的 $r$，计算 $c=g^m r^n\bmod n^2$。
+  \item 解密：对于密文 $c$，计算 $m=L(c^\lambda\bmod n^2)\mu\bmod n$。
+  \item 同态性质：若 $c_1=E(m_1)$，$c_2=E(m_2)$，则 $c_1c_2\bmod n^2=E(m_1+m_2)$，且 $E(m)^k=E(km)$。
+\end{enumerate}
+
+\section{实验过程}
+
+\subsection{实验环境}
+
+实验环境包括 Linux 终端环境、Python 3.13.5、\texttt{phe} 1.5.0 库和 \texttt{pycryptodome} 3.23.0 库。其中 \texttt{phe} 用于辅助验证 Paillier 的半同态性质，\texttt{pycryptodome} 用于实现 AES-GCM 对称加密。
+
+环境配置过程分为三个阶段。首先检查 Python 版本，确认本机已经安装 Python 3.13.5。随后检查 \texttt{phe} 和 \texttt{pycryptodome}，初始状态下两个库均未安装。接着通过 Python 包管理工具安装依赖库，安装完成后再次查看两个库的信息，可以看到 \texttt{phe} 版本为 1.5.0，\texttt{pycryptodome} 版本为 3.23.0，说明实验环境配置成功。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/p2.png}
+  \caption{Python 环境与依赖库安装检查}
+\end{figure}
+
+依赖库如下：
+
+\begin{lstlisting}[caption={实验依赖}]
+phe>=1.5.0
+pycryptodome>=3.23.0
+\end{lstlisting}
+
+代码清单 4.1 给出了本实验所需的两个第三方库。\texttt{phe} 是 Paillier 半同态加密库，用于在实验前验证 Paillier 的加解密和同态性质；\texttt{pycryptodome} 是 Python 中常用的密码学库，本实验使用其中的 AES-GCM 模式完成对称加密扩展。将依赖单独列出可以保证实验环境可复现，也便于在新的 Python 环境中快速安装所需库。
+
+\subsection{基于 phe 库的加法和标量乘法验证}
+
+首先对 Paillier 的基本加解密和半同态性质进行验证。实验选取三个测试消息：浮点数 $3.1415926$、整数 $100$ 和极小负数 $-4.6\times 10^{-12}$，分别进行加密和解密。随后测试密文加明文、密文减明文、密文乘明文、密文除明文和密文加密文。
+
+\begin{lstlisting}[caption={基于 phe 库的 Paillier 加解密验证}]
+from phe import paillier
+import time
+
+print("默认私钥大小：", paillier.DEFAULT_KEYSIZE)
+public_key, private_key = paillier.generate_paillier_keypair()
+message_list = [3.1415926, 100, -4.6e-12]
+
+time_start_enc = time.time()
+encrypted_message_list = [public_key.encrypt(m) for m in message_list]
+time_end_enc = time.time()
+print("加密耗时s：", time_end_enc - time_start_enc)
+print("加密数据（3.1415926）:", encrypted_message_list[0].ciphertext())
+
+time_start_dec = time.time()
+decrypted_message_list = [private_key.decrypt(c) for c in encrypted_message_list]
+time_end_dec = time.time()
+print("解密耗时s：", time_end_dec - time_start_dec)
+print("原始数据（3.1415926）:", decrypted_message_list[0])
+\end{lstlisting}
+
+代码清单 4.2 的作用是验证 Paillier 的基本加密和解密流程。第 1 行引入 \texttt{phe} 中的 Paillier 实现，第 2 行引入 \texttt{time} 模块用于记录加密和解密耗时。第 4 行输出库中默认密钥长度，可以看到 \texttt{phe} 默认使用 3072 位密钥，安全性较高。第 5 行生成公钥和私钥，其中公钥用于加密，私钥用于解密。第 6 行设置三个测试消息，包含浮点数、整数和极小负数，目的是验证 \texttt{phe} 对不同数值类型的支持情况。
+
+第 8 到第 12 行完成加密操作。程序对 \texttt{message\_list} 中的每个明文调用 \texttt{public\_key.encrypt()}，得到密文列表 \texttt{encrypted\_message\_list}。由于 Paillier 是概率加密算法，即使明文相同，每次加密得到的密文也会不同。第 14 到第 18 行完成解密操作，使用私钥逐个解密密文。若解密得到的结果与原始明文一致，则说明加解密流程正确。
+
+\begin{lstlisting}[caption={基于 phe 库的同态性质验证}]
+a, b, c = encrypted_message_list
+a_sum = a + 5
+a_sub = a - 3
+b_mul = b * 6
+c_div = c / -10.0
+
+print("a+5=", private_key.decrypt(a_sum))
+print("a-3", private_key.decrypt(a_sub))
+print("b*6=", private_key.decrypt(b_mul))
+print("c/-10.0=", private_key.decrypt(c_div))
+print((private_key.decrypt(a) + private_key.decrypt(b)) == private_key.decrypt(a + b))
+
+try:
+    _ = a * b
+except NotImplementedError as error:
+    print("不支持密文乘密文，捕获到异常：", error)
+\end{lstlisting}
+
+代码清单 4.3 用于验证 Paillier 的半同态性质。第 1 行将三个密文分别赋值给 \texttt{a}、\texttt{b}、\texttt{c}，便于后续进行运算。第 2 行和第 3 行分别执行密文加明文、密文减明文操作；根据加法同态性质，密文上执行这些运算后再解密，应当等价于明文直接加减。第 4 行执行密文乘明文标量，对应 Paillier 的标量乘同态性质，即 $E(m)^k=E(km)$。第 5 行的除法本质上是乘以明文倒数，也属于密文与明文之间的标量运算。
+
+第 7 到第 10 行将上述密文运算结果解密并输出，用来观察运算是否正确。第 11 行验证密文加密文，即 \texttt{a+b} 解密后是否等于两个原始明文解密结果之和。第 13 到第 16 行尝试执行 \texttt{a*b}。由于 Paillier 不支持任意两个密文相乘，因此这里会抛出异常。该异常恰好说明 Paillier 不是全同态加密，而是只支持加法和标量乘法的半同态加密方案。
+
+实验结果如下：
+
+\begin{lstlisting}[caption={phe 同态性质验证结果}]
+默认私钥大小： 3072
+加密耗时s： 0.555870771408081
+解密耗时s： 0.14882397651672363
+原始数据（3.1415926）: 3.1415926
+a+5= 8.1415926
+a-3 0.14159260000000007
+b*6= 600
+c/-10.0= 4.6e-13
+True
+不支持密文乘密文，捕获到异常： Good luck with that...
+\end{lstlisting}
+
+代码清单 4.4 汇总了 \texttt{phe} 验证实验的输出结果。默认私钥大小为 3072，说明库采用较高的默认安全参数。解密得到的 $3.1415926$ 与原始明文一致，证明基本加解密正确。随后 \texttt{a+5}、\texttt{a-3}、\texttt{b*6}、\texttt{c/-10.0} 分别得到符合预期的明文结果，说明密文和明文之间的加减及标量运算正确。输出 \texttt{True} 表示密文加密文后解密的结果等于两个明文相加。最后的异常提示说明两个密文不能直接相乘，从实验层面验证了 Paillier 的半同态特点。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/p3.png}
+  \caption{phe 库同态性质验证}
+\end{figure}
+
+从实验结果可以看出，Paillier 能正确完成加密与解密，并支持加法同态和标量乘法。密文乘密文无法直接进行，说明它属于半同态加密算法。
+
+\subsection{隐私信息获取}
+
+接下来完成本次实验的核心部分：基于 Paillier 算法实现隐私信息获取。服务器端保存消息列表：
+
+\[
+M=[m_0,m_1,\cdots,m_{n-1}]
+\]
+
+客户端希望读取下标为 $pos$ 的消息，但不希望服务器知道 $pos$。客户端构造选择向量：
+
+\[
+S=[0,0,\cdots,1,\cdots,0]
+\]
+
+其中只有目标位置为 1，其余位置为 0。随后客户端对该选择向量逐项加密，并将密文选择向量发送给服务器。
+
+\subsubsection{Paillier 核心实现}
+
+为了更清楚地理解 Paillier 的内部过程，本实验自行实现了密钥生成、加密、解密和同态运算。
+
+\begin{lstlisting}[caption={Paillier 加密、解密与同态运算}]
+@dataclass(frozen=True)
+class PaillierPublicKey:
+    n: int
+    g: int
+
+    @property
+    def n_square(self) -> int:
+        return self.n * self.n
+
+    def encrypt(self, message: int) -> int:
+        while True:
+            r = secrets.randbelow(self.n - 1) + 1
+            if math.gcd(r, self.n) == 1:
+                break
+        return (pow(self.g, message, self.n_square)
+                * pow(r, self.n, self.n_square)) % self.n_square
+
+    def add(self, left_cipher: int, right_cipher: int) -> int:
+        return (left_cipher * right_cipher) % self.n_square
+
+    def scalar_mul(self, cipher: int, scalar: int) -> int:
+        return pow(cipher, scalar, self.n_square)
+
+@dataclass(frozen=True)
+class PaillierPrivateKey:
+    public_key: PaillierPublicKey
+    lam: int
+    mu: int
+
+    def decrypt(self, cipher: int) -> int:
+        n = self.public_key.n
+        x = pow(cipher, self.lam, self.public_key.n_square)
+        l_value = (x - 1) // n
+        return (l_value * self.mu) % n
+\end{lstlisting}
+
+代码清单 4.5 给出了本实验自行实现的 Paillier 核心类。公钥类 \texttt{PaillierPublicKey} 保存 $n$ 和 $g$，其中 $n$ 是两个大素数的乘积，$g$ 是加密公式中的生成元。属性 \texttt{n\_square} 返回 $n^2$，因为 Paillier 的加密、解密和同态运算都在模 $n^2$ 的环上进行。
+
+\texttt{encrypt()} 函数实现公式 $c=g^m r^n\bmod n^2$。其中 \texttt{message} 是明文 $m$，随机数 $r$ 需要与 $n$ 互素，所以代码中通过循环不断生成随机数，并用 \texttt{math.gcd(r,self.n)==1} 判断是否满足条件。随机数 $r$ 的存在使得 Paillier 具有概率加密特性，同一个明文每次加密会得到不同密文，从而提高查询隐私性。
+
+\texttt{add()} 函数将两个密文相乘并对 $n^2$ 取模，对应 Paillier 的加法同态性质 $E(m_1)\cdot E(m_2)=E(m_1+m_2)$。\texttt{scalar\_mul()} 函数对密文做幂运算，对应 $E(m)^k=E(km)$。私钥类 \texttt{PaillierPrivateKey} 保存 $\lambda$ 和 $\mu$，\texttt{decrypt()} 按照 $m=L(c^\lambda\bmod n^2)\mu\bmod n$ 完成解密，其中代码中的 \texttt{l\_value=(x-1)//n} 就是函数 $L(x)=\frac{x-1}{n}$。
+
+\begin{lstlisting}[caption={Paillier 密钥生成}]
+def generate_keypair(bits: int = 512):
+    half = bits // 2
+    while True:
+        p = generate_prime(half)
+        q = generate_prime(bits - half)
+        if p == q:
+            continue
+        n = p * q
+        if math.gcd(n, (p - 1) * (q - 1)) == 1:
+            break
+
+    g = n + 1
+    public_key = PaillierPublicKey(n=n, g=g)
+    lam = lcm(p - 1, q - 1)
+    l_value = (pow(g, lam, public_key.n_square) - 1) // n
+    mu = pow(l_value, -1, n)
+    private_key = PaillierPrivateKey(public_key, lam, mu)
+    return public_key, private_key
+\end{lstlisting}
+
+代码清单 4.6 展示了 Paillier 的密钥生成过程。参数 \texttt{bits} 表示模数 $n$ 的目标位数，代码将其分成两半，分别生成素数 $p$ 和 $q$。如果 $p=q$，则重新生成，避免两个素数相同导致安全性下降。生成 $p$ 和 $q$ 后计算 $n=pq$，并检查 $n$ 与 $(p-1)(q-1)$ 是否满足互素条件。
+
+随后令 $g=n+1$，这是 Paillier 实现中常用的简化选择，可以使后续计算更方便。变量 \texttt{lam} 对应 $\lambda=lcm(p-1,q-1)$，变量 \texttt{l\_value} 对应 $L(g^\lambda\bmod n^2)$，最后通过 \texttt{pow(l\_value,-1,n)} 求模逆得到 $\mu$。函数最终返回公钥和私钥，公钥用于客户端加密选择向量和服务器同态计算，私钥只由客户端保存，用于解密最终查询结果。
+
+\subsubsection{客户端和服务器端协议}
+
+客户端通过密文选择向量隐藏自己想要查询的位置，服务器只进行同态计算，不解密任何密文。
+
+\begin{lstlisting}[caption={客户端密文选择向量与服务器同态计算}]
+def build_private_query(public_key, length: int, index: int) -> list[int]:
+    return [public_key.encrypt(1 if i == index else 0)
+            for i in range(length)]
+
+def server_answer(public_key, messages: list[int],
+                  encrypted_query: list[int]) -> int:
+    answer = 1
+    for message, encrypted_selector in zip(messages, encrypted_query):
+        answer = public_key.add(
+            answer,
+            public_key.scalar_mul(encrypted_selector, message)
+        )
+    return answer
+\end{lstlisting}
+
+代码清单 4.7 是隐私信息获取协议的核心。函数 \texttt{build\_private\_query()} 由客户端执行，参数 \texttt{length} 表示服务器消息数量，\texttt{index} 表示客户端想要读取的位置。列表推导式会生成一个只有目标位置为 1、其他位置为 0 的选择向量，并立即使用公钥对每个元素加密。因此服务器收到的不是明文选择向量，而是一组 Paillier 密文。
+
+函数 \texttt{server\_answer()} 由服务器执行。服务器遍历自己的消息列表和客户端发来的密文选择向量，对每一项执行 \texttt{scalar\_mul(encrypted\_selector,message)}。如果某个选择位是 0，则该项解密后贡献为 0；如果选择位是 1，则该项解密后贡献为对应消息值。服务器使用 \texttt{add()} 将所有密文贡献累加，最终得到一个仍然处于加密状态的结果。整个过程中服务器没有私钥，也无法知道哪个选择位对应 1。
+
+服务器端同态计算等价于：
+
+\[
+E(s_0)^{m_0}E(s_1)^{m_1}\cdots E(s_{n-1})^{m_{n-1}}
+\]
+
+客户端解密该结果后可得到：
+
+\[
+s_0m_0+s_1m_1+\cdots+s_{n-1}m_{n-1}=m_{pos}
+\]
+
+完整流程如下：
+
+\begin{lstlisting}[caption={基础 PIR 完整流程}]
+message_list = [100, 200, 300, 400, 500,
+                600, 700, 800, 900, 1000]
+public_key, private_key = generate_keypair(bits=512)
+
+pos = 9
+encrypted_query = build_private_query(public_key, len(message_list), pos)
+encrypted_answer = server_answer(public_key, message_list, encrypted_query)
+result = private_key.decrypt(encrypted_answer)
+
+print(result == message_list[pos])
+\end{lstlisting}
+
+代码清单 4.8 将客户端和服务器端流程串联起来。首先服务器端准备消息列表 \texttt{message\_list}，其中下标 9 的消息为 1000。客户端生成 Paillier 公私钥后，将公钥提供给服务器用于同态计算，私钥由客户端自己保存。变量 \texttt{pos} 表示客户端希望获取的消息位置，实验中取 9。
+
+随后客户端根据 \texttt{pos} 生成密文选择向量 \texttt{encrypted\_query}，服务器调用 \texttt{server\_answer()} 得到加密结果 \texttt{encrypted\_answer}。最后客户端使用私钥解密该结果，得到 \texttt{result}。由于选择向量只有第 9 位为 1，因此解密结果应当等于 \texttt{message\_list[9]}，即 1000。最后一行输出布尔值，用于验证协议返回结果是否正确。
+
+实验结果如下：
+
+\begin{lstlisting}[caption={隐私信息获取实验结果}]
+服务器消息列表: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000]
+客户端希望读取的位置: 9
+客户端解密得到的数值: 1000
+验证结果: True
+\end{lstlisting}
+
+代码清单 4.9 是基础 PIR 的最终输出。服务器消息列表中下标 9 的元素为 1000，客户端希望读取的位置也是 9。服务器返回的是 Paillier 密文，报告中不展开完整密文数值，只关注客户端解密后的结果。最终客户端解密得到 1000，且验证结果为 \texttt{True}，说明协议既能返回正确消息，也能保持服务器端只接触密文选择向量。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/p4.png}
+  \caption{隐私信息获取结果}
+\end{figure}
+
+由结果可知，客户端选择的位置为 9，最终解密得到 1000，与服务器消息列表中下标 9 的数值一致，说明隐私信息获取实现正确。
+
+\subsection{扩展实验探索}
+
+扩展实验要求客户端保存对称密钥 $k$，服务器保存用 $k$ 加密后的 $m$ 个密文。客户端通过隐私信息获取方法得到指定密文后，再使用 $k$ 解密出对应明文。
+
+本实验使用 AES-GCM 作为对称加密算法。与 ECB 模式相比，AES-GCM 不仅能提供保密性，还能通过认证标签 \texttt{tag} 提供完整性校验能力。
+
+\subsubsection{AES-GCM 密文记录封装}
+
+AES-GCM 的完整密文记录由 \texttt{nonce}、\texttt{tag} 和 \texttt{ciphertext} 组成，因此需要将三者打包成一个字节串，便于后续通过 PIR 取回。
+
+\begin{lstlisting}[caption={AES-GCM 密文记录封装}]
+@dataclass(frozen=True)
+class EncryptedRecord:
+    nonce: bytes
+    tag: bytes
+    ciphertext: bytes
+
+    def pack(self) -> bytes:
+        payload = self.nonce + self.tag + self.ciphertext
+        return len(payload).to_bytes(4, "big") + payload
+
+    @staticmethod
+    def unpack(record: bytes) -> "EncryptedRecord":
+        payload_length = int.from_bytes(record[:4], "big")
+        payload = record[4 : 4 + payload_length]
+        nonce = payload[:12]
+        tag = payload[12:28]
+        ciphertext = payload[28:]
+        return EncryptedRecord(nonce, tag, ciphertext)
+\end{lstlisting}
+
+代码清单 4.10 定义了 AES-GCM 密文记录的数据结构。AES-GCM 加密输出并不只有密文本身，还包括随机数 \texttt{nonce} 和认证标签 \texttt{tag}。\texttt{nonce} 用于保证同一密钥下多次加密的随机性，\texttt{tag} 用于在解密时验证密文完整性。如果只保存 \texttt{ciphertext}，客户端后续无法正确解密和验证。
+
+\texttt{pack()} 函数将 \texttt{nonce}、\texttt{tag} 和 \texttt{ciphertext} 拼接成一个连续字节串，并在最前面加入 4 字节长度字段。加入长度字段的原因是：不同明文加密后得到的密文记录长度可能不同，客户端通过 PIR 取回记录后，需要知道有效载荷的真实长度，才能去掉补齐用的空字节。\texttt{unpack()} 函数执行相反操作，先读取长度字段，再按照固定格式切分出 \texttt{nonce}、\texttt{tag} 和 \texttt{ciphertext}，最终还原成 \texttt{EncryptedRecord} 对象。
+
+\begin{lstlisting}[caption={AES-GCM 加密与解密}]
+def aes_encrypt(key: bytes, plaintext: str) -> EncryptedRecord:
+    nonce = get_random_bytes(12)
+    cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
+    ciphertext, tag = cipher.encrypt_and_digest(plaintext.encode("utf-8"))
+    return EncryptedRecord(nonce=cipher.nonce, tag=tag,
+                           ciphertext=ciphertext)
+
+def aes_decrypt(key: bytes, record: EncryptedRecord) -> str:
+    cipher = AES.new(key, AES.MODE_GCM, nonce=record.nonce)
+    plaintext = cipher.decrypt_and_verify(record.ciphertext, record.tag)
+    return plaintext.decode("utf-8")
+\end{lstlisting}
+
+代码清单 4.11 展示了 AES-GCM 的加密和解密过程。\texttt{aes\_encrypt()} 的参数 \texttt{key} 是客户端保存的对称密钥 $k$，\texttt{plaintext} 是服务器需要加密保存的明文消息。函数首先生成 12 字节随机 \texttt{nonce}，然后创建 GCM 模式下的 AES 加密器。第 4 行的 \texttt{encrypt\_and\_digest()} 会同时输出密文和认证标签，说明 AES-GCM 同时提供保密性和完整性保护。
+
+\texttt{aes\_decrypt()} 使用相同密钥和记录中的 \texttt{nonce} 创建解密器，并调用 \texttt{decrypt\_and\_verify()} 完成解密和认证。如果密文内容、认证标签或随机数被篡改，该函数会抛出异常，因此客户端不会得到错误明文。该设计比 ECB 模式更安全，也更符合密文存储场景的需求。
+
+\subsubsection{AES 密文记录的 Paillier PIR 获取}
+
+Paillier 算法只能直接处理小于 $n$ 的整数，而 AES 密文是字节串。因此需要先将密文记录分块转换为整数，再对每一列整数执行一次 PIR，最终返回目标 AES 密文记录的加密分块。
+
+\begin{lstlisting}[caption={服务器对 AES 密文记录分块执行 PIR}]
+def server_answer_bytes(public_key, padded_records, encrypted_query):
+    chunk_size = max(1, (public_key.n.bit_length() - 1) // 8)
+    record_length = len(padded_records[0])
+    chunk_columns = []
+
+    for offset in range(0, record_length, chunk_size):
+        chunk_columns.append([
+            int.from_bytes(record[offset : offset + chunk_size], "big")
+            for record in padded_records
+        ])
+
+    encrypted_chunks = [
+        server_answer(public_key, column, encrypted_query)
+        for column in chunk_columns
+    ]
+    return encrypted_chunks, chunk_size, record_length
+\end{lstlisting}
+
+代码清单 4.12 用于解决 Paillier 只能处理整数、而 AES 密文记录是字节串的问题。变量 \texttt{chunk\_size} 根据 Paillier 模数 $n$ 的位数计算，保证每个字节块转换成整数后都小于 $n$，从而满足 Paillier 明文空间要求。变量 \texttt{record\_length} 表示补齐后每条 AES 密文记录的固定长度。
+
+服务器把所有密文记录按相同偏移位置切成若干列。例如每条记录都被切成第 0 块、第 1 块等，那么所有记录的第 0 块组成一列，所有记录的第 1 块组成另一列。对每一列，服务器都调用一次基础 PIR 的 \texttt{server\_answer()}，得到目标记录在该列上的加密分块。最后返回 \texttt{encrypted\_chunks}，也就是目标 AES 密文记录的各个 Paillier 加密分块。这样服务器仍然不知道客户端选择的是哪条密文记录。
+
+扩展实验完整流程如下：
+
+\begin{lstlisting}[caption={AES 扩展实验完整流程}]
+message_list = ["100", "200", "300", "400", "500",
+                "600", "700", "800", "900", "1000"]
+aes_key = get_random_bytes(16)
+public_key, private_key = generate_keypair(bits=1024)
+
+encrypted_records = [aes_encrypt(aes_key, message)
+                     for message in message_list]
+packed_records = [record.pack() for record in encrypted_records]
+padded_records = pad_to_same_length(packed_records)
+
+pos = 9
+encrypted_query = build_private_query(public_key, len(message_list), pos)
+encrypted_chunks, chunk_size, record_length = server_answer_bytes(
+    public_key, padded_records, encrypted_query
+)
+
+selected_chunks = [private_key.decrypt(chunk)
+                   for chunk in encrypted_chunks]
+selected_record_bytes = chunks_to_bytes(selected_chunks,
+                                        chunk_size, record_length)
+selected_record = EncryptedRecord.unpack(selected_record_bytes)
+result = aes_decrypt(aes_key, selected_record)
+\end{lstlisting}
+
+代码清单 4.13 展示了扩展实验的完整流程。首先设置服务器端明文消息列表，并生成 AES 对称密钥 \texttt{aes\_key}。在实际模型中，服务器只保存加密后的密文记录，客户端保存对称密钥 $k$。随后生成 Paillier 公私钥，其中公钥用于构造 PIR 查询，私钥用于客户端解密服务器返回的 Paillier 密文。
+
+\texttt{encrypted\_records} 保存每个消息经 AES-GCM 加密后的记录，\texttt{packed\_records} 将这些记录打包为字节串，\texttt{padded\_records} 将不同长度的记录补齐到相同长度，保证服务器能够按列分块执行 PIR。客户端设置 \texttt{pos=9} 后生成密文选择向量，服务器对补齐后的 AES 密文记录执行分块 PIR，返回 \texttt{encrypted\_chunks}。客户端先用 Paillier 私钥解密这些分块，拼接恢复出目标 AES 密文记录，再调用 \texttt{aes\_decrypt()} 使用本地密钥解密，最终得到明文 1000。
+
+实验结果如下：
+
+\begin{lstlisting}[caption={AES 扩展 PIR 实验结果}]
+服务器仅保存 AES-GCM 密文记录，客户端保存对称密钥 k
+客户端希望读取的位置: 9
+PIR 返回的加密分块数量: 1
+客户端解密 AES 密文得到: 1000
+验证结果: True
+\end{lstlisting}
+
+代码清单 4.14 是 AES 扩展实验的结果。服务器端保存的是 AES-GCM 密文记录，而不是明文消息；客户端选择的位置为 9，通过 Paillier PIR 得到对应 AES 密文记录。随后客户端使用本地保存的对称密钥 $k$ 解密，得到明文 1000，验证结果为 \texttt{True}。这说明扩展方案同时完成了“服务器密文存储”和“客户端隐藏查询位置”两个目标。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/p5.png}
+  \caption{AES 扩展 PIR 结果}
+\end{figure}
+
+实验结果表明，客户端成功通过 PIR 得到目标 AES 密文，并进一步使用本地保存的对称密钥解密得到正确明文。
+
+\subsection{进阶实验与性能分析}
+
+为了使实验内容更完整，本实验从正确性、安全性和性能三个角度补充验证。
+
+\subsubsection{同态性质程序验证}
+
+\begin{lstlisting}[caption={Paillier 同态性质程序验证}]
+public_key, private_key = generate_keypair(bits=512)
+m1 = 123
+m2 = 456
+scalar = 7
+
+c1 = public_key.encrypt(m1)
+c2 = public_key.encrypt(m2)
+
+add_result = private_key.decrypt(public_key.add(c1, c2))
+scalar_result = private_key.decrypt(public_key.scalar_mul(c1, scalar))
+
+print(add_result == m1 + m2)
+print(scalar_result == m1 * scalar)
+\end{lstlisting}
+
+代码清单 4.15 用于对自行实现的 Paillier 算法做独立验证。变量 \texttt{m1} 和 \texttt{m2} 是两个待验证的明文，\texttt{scalar} 是标量乘法中的明文系数。代码先分别加密 \texttt{m1} 和 \texttt{m2}，得到 \texttt{c1} 和 \texttt{c2}。随后通过 \texttt{public\_key.add(c1,c2)} 在密文域内执行加法同态运算，并解密得到 \texttt{add\_result}。如果结果等于 $123+456=579$，说明密文加法实现正确。
+
+同理，\texttt{public\_key.scalar\_mul(c1,scalar)} 对密文 \texttt{c1} 做指数运算，对应明文上的 $123\times 7$。解密后若得到 861，则说明标量乘法实现正确。这一部分不是协议主流程的必要步骤，但可以证明后续 PIR 协议依赖的两个同态性质确实成立。
+
+\subsubsection{查询隐私随机性验证}
+
+\begin{lstlisting}[caption={查询隐私随机性演示}]
+length = 8
+index = 3
+query_a = build_private_query(public_key, length, index)
+query_b = build_private_query(public_key, length, index)
+decrypted_a = [private_key.decrypt(cipher) for cipher in query_a]
+same_ciphertext_count = sum(left == right
+                            for left, right in zip(query_a, query_b))
+
+print(decrypted_a)
+print(same_ciphertext_count)
+\end{lstlisting}
+
+代码清单 4.16 用于验证查询隐私性。变量 \texttt{length=8} 表示服务器有 8 条消息，\texttt{index=3} 表示客户端两次都查询相同位置。程序连续生成两组密文选择向量 \texttt{query\_a} 和 \texttt{query\_b}。由于明文选择向量相同，客户端本地解密 \texttt{query\_a} 后应得到 \texttt{[0,0,0,1,0,0,0,0]}。
+
+变量 \texttt{same\_ciphertext\_count} 用于统计两次查询中相同位置的密文是否完全相等。由于 Paillier 每次加密都会重新选择随机数 $r$，即使同样是加密 0 或 1，密文也应不同。因此统计结果为 0/8 是合理的，说明服务器无法通过“密文是否相同”来识别客户端重复查询的位置。
+
+\subsubsection{PIR 性能测试}
+
+\begin{lstlisting}[caption={PIR 性能测试}]
+sizes = [10, 50, 100]
+rounds = 5
+for size in sizes:
+    messages = [i + 1 for i in range(size)]
+    for round_index in range(rounds):
+        index = (round_index * 17 + 3) % size
+        encrypted_query = build_private_query(public_key, size, index)
+        encrypted_answer = server_answer(public_key,
+                                         messages, encrypted_query)
+        result = private_key.decrypt(encrypted_answer)
+\end{lstlisting}
+
+代码清单 4.17 用于测试 PIR 协议在不同消息规模下的性能。变量 \texttt{sizes=[10,50,100]} 分别表示服务器保存 10、50、100 条消息，\texttt{rounds=5} 表示每个规模重复测试 5 次并取平均值。每轮测试中，客户端先生成密文选择向量，服务器执行同态计算，然后客户端解密返回结果。
+
+该测试可以体现不同阶段的开销变化。客户端生成查询时需要对选择向量中每个元素进行一次 Paillier 加密，因此消息数量越多，查询生成时间增长越明显。服务器端需要对每条消息执行一次密文标量乘法和累加，所以服务器计算时间也随消息数量增加而增加。客户端最终只解密一个聚合密文，因此解密时间基本不随消息数量明显变化。
+
+进阶实验结果如下：
+
+\begin{lstlisting}[caption={进阶实验结果}]
+Homomorphic property verification: passed
+Full-position PIR correctness test: passed
+Repeated query equal ciphertext count: 0/8
+
+size | avg_query_ms | avg_server_ms | avg_decrypt_ms | all_passed
+  10 |        11.38 |          0.08 |           1.13 | True
+  50 |        57.14 |          0.67 |           1.13 | True
+ 100 |       112.90 |          1.55 |           1.16 | True
+
+AES-GCM tamper detected: True
+\end{lstlisting}
+
+代码清单 4.18 汇总了进阶实验结果。\texttt{Homomorphic property verification: passed} 表明加法同态和标量乘法验证均通过；\texttt{Full-position PIR correctness test: passed} 表明对所有查询位置遍历测试都能得到正确消息；\texttt{Repeated query equal ciphertext count: 0/8} 表明同一个查询向量重复加密后密文仍然不同，体现了 Paillier 概率加密的隐私保护作用。
+
+性能测试表明，消息数量从 10 增加到 100 时，客户端生成查询的平均时间从 11.38 ms 增加到 112.90 ms，近似呈线性增长；服务器计算时间也从 0.08 ms 增加到 1.55 ms；客户端解密时间保持在约 1.1 ms 左右。最后的 \texttt{AES-GCM tamper detected: True} 表明当 AES-GCM 密文被篡改时，认证校验能够发现异常并拒绝解密。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/p6.png}
+  \caption{进阶实验与性能测试}
+\end{figure}
+
+从性能测试可以看出，随着服务器消息数量增大，客户端生成密文选择向量的时间明显增加，因为每个位置都需要生成一个 Paillier 密文。服务器计算时间也随消息数量增长，但在本实验规模下仍然较小。客户端最终只解密一个返回结果，因此解密时间基本稳定。
+
+\section{实验心得与体会}
+
+本次实验依次完成了 Paillier 同态性质验证、基于 Paillier 的隐私信息获取、基于 AES-GCM 的密文存储扩展实验以及若干进阶验证。通过实验可以看出，Paillier 虽然不是全同态加密算法，但它支持密文加法和密文标量乘法，这两个性质已经足以构造简单的隐私信息获取协议。
+
+在基础实验中，客户端通过加密选择向量隐藏查询位置，服务器只在密文上执行同态计算，无法得知客户端选择的是哪一条消息。客户端收到服务器返回的密文结果后，使用私钥解密即可得到目标消息。
+
+在扩展实验中，服务器端只保存 AES-GCM 密文，客户端通过 Paillier PIR 获取目标密文记录后再用本地密钥解密。相比直接让服务器返回某个位置的密文，该方案同时保护了数据内容和查询位置。
+
+通过进阶实验，我进一步验证了 Paillier 的同态性质、PIR 查询的全位置正确性、概率加密带来的随机性，以及 AES-GCM 对密文篡改的检测能力。整体来看，本次实验加深了我对半同态加密、隐私信息获取和对称加密组合应用的理解，也让我更加熟悉了使用 Python 实现密码学实验的方法。
+
+\end{document}
