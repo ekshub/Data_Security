@@ -3,115 +3,159 @@
 \input{style/ch_xelatex.tex}
 \input{style/scala.tex}
 
+%代码段设置
+\lstset{numbers=left,
+basicstyle=\tiny,
+numberstyle=\tiny,
+keywordstyle=\color{blue!70},
+commentstyle=\color{red!50!green!50!blue!50},
+frame=single, rulesepcolor=\color{red!20!green!20!blue!20},
+escapeinside=``
+}
 \usepackage{siunitx}
+\usepackage{tabularx}
+\graphicspath{ {./} } % 图片与tex文件同目录
 \usepackage{ctex}
-\usepackage{geometry}
-\usepackage{xcolor}
 \usepackage{graphicx}
-\usepackage{color,framed}
+\usepackage{color,framed}%文本框
 \usepackage{listings}
 \usepackage{caption}
-\usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{float}
+\usepackage{enumerate}
+\usepackage{xcolor}
+\usepackage{bm}
+\usepackage{lastpage}%获得总页数
 \usepackage{fancyhdr}
-\usepackage{lastpage}
-\usepackage{pifont}
-\usepackage{enumitem}
-\usepackage{longtable}
-\usepackage{array}
+\usepackage{tabularx}
+\usepackage{geometry}
 \usepackage{minted}
 \usepackage{graphics}
 \usepackage{subfigure}
+\usepackage{float}
 \usepackage{pdfpages}
 \usepackage{pgfplots}
 \pgfplotsset{width=10cm,compat=1.9}
 \usepackage{multirow}
 \usepackage{footnote}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{pifont}
+\newcommand{\cmark}{\textcolor{green!55!black}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{red!60!black}{\ding{55}}}
+\newcommand{\pmark}{\ensuremath{\triangle}}
+\definecolor{rowhl}{RGB}{235,242,252}
+\newcommand{\codecomment}[1]{\textcolor{blue!80!black}{#1}}
+%-----------------------伪代码------------------
 \usepackage{algorithm}
 \usepackage{algorithmicx}
 \usepackage{algpseudocode}
-\graphicspath{ {./} }
 \floatname{algorithm}{Algorithm}
 \renewcommand{\algorithmicrequire}{\textbf{Input:}}
 \renewcommand{\algorithmicensure}{\textbf{Output:}}
+\usepackage{lipsum}
+\makeatletter
+\newenvironment{breakablealgorithm}
+  {% \begin{breakablealgorithm}
+  \begin{center}
+     \refstepcounter{algorithm}% New algorithm
+     \hrule height.8pt depth0pt \kern2pt% \@fs@pre for \@fs@ruled
+     \renewcommand{\caption}[2][\relax]{% Make a new \caption
+      {\raggedright\textbf{\ALG@name~\thealgorithm} ##2\par}%
+      \ifx\relax##1\relax % #1 is \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##2}%
+      \else % #1 is not \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##1}%
+      \fi
+      \kern2pt\hrule\kern2pt
+     }
+  }{% \end{breakablealgorithm}
+     \kern2pt\hrule\relax% \@fs@post for \@fs@ruled
+  \end{center}
+  }
+\makeatother
+%------------------------代码-------------------
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
 
-\geometry{a4paper,left=2.3cm,right=2.3cm,top=2.7cm,bottom=2.7cm}
-\definecolor{paperblue}{RGB}{36,78,128}
-\definecolor{codegray}{RGB}{246,248,250}
+\usepackage{enumitem} % Added for list styling
+\usepackage{longtable} % Added for multi-page tables
+\usepackage{array} % Added for fixed-width table columns
 
 \lstset{
-language=Python,
-breaklines=true,
+language=Verilog,
+breaklines,
 basicstyle=\small\ttfamily,
-keywordstyle=\color{blue!70}\bfseries,
-commentstyle=\color{green!45!black},
-stringstyle=\color{purple!70!black},
-numbers=left,
-numberstyle=\tiny\color{gray},
-frame=single,
-backgroundcolor=\color{codegray},
-showstringspaces=false,
-tabsize=4,
-captionpos=b
+escapeinside=``,
+keywordstyle=\color{ blue!70} \bfseries,
+commentstyle=\color{red!50!green!50!blue!50},%
+stringstyle=\ttfamily,%
+extendedchars=false,%
+linewidth=\textwidth,%
+numbers=left,%
+numberstyle=\tiny \color{blue!50},%
+frame=trbl,%
+rulesepcolor= \color{ red!20!green!20!blue!20}
 }
 
-\makeatletter
-\@addtoreset{lstlisting}{section}
-\@ifundefined{thelstlisting}
-  {\newcommand{\thelstlisting}{\thesection.\arabic{lstlisting}}}
-  {\renewcommand{\thelstlisting}{\thesection.\arabic{lstlisting}}}
-\makeatother
-
+%-------------------------页面边距--------------
+\geometry{a4paper,left=2.3cm,right=2.3cm,top=2.7cm,bottom=2.7cm}
+%-------------------------页眉页脚--------------
+\usepackage{fancyhdr}
 \pagestyle{fancy}
 \lhead{\kaishu \leftmark}
 \rhead{\kaishu 数据安全实验报告}
 \lfoot{}
-\cfoot{\thepage\ of \pageref{LastPage}}
+\cfoot{\thepage}
 \rfoot{}
 \renewcommand{\headrulewidth}{0.1pt}
 \renewcommand{\footrulewidth}{0pt}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\newcommand{\HRulegrossa}{\rule{\linewidth}{1.2mm}}
+\setlength{\textfloatsep}{10mm}
+%--------------------文档内容--------------------
 
 \begin{document}
-\renewcommand{\contentsname}{目录}
+\renewcommand{\contentsname}{目\ 录}
+\renewcommand{\appendixname}{附录}
+\renewcommand{\appendixpagename}{附录}
+\renewcommand{\refname}{参考文献}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
-\renewcommand{\lstlistingname}{代码清单}
 \renewcommand{\today}{\number\year 年 \number\month 月 \number\day 日}
 
+%-------------------------封面----------------
 \begin{titlepage}
     \begin{center}
     \includegraphics[width=0.8\textwidth]{NKU.png}\\[1cm]
     \vspace{20mm}
-        \textbf{\huge\kaishu{计算机学院}}\\[0.5cm]
-        \textbf{\huge\kaishu{数据安全实验报告}}\\[2.3cm]
-        \textbf{\Huge\kaishu{实验三}}\\[0.4cm]
-        \textbf{\Large\kaishu{基于 Shamir 秘密共享的隐私投票统计}}
+        \textbf{\huge\textbf{\kaishu{计算机学院}}}\\[0.5cm]
+        \textbf{\huge{\kaishu{数据安全实验报告}}}\\[2.3cm]
+        \textbf{\Huge\textbf{\kaishu{零知识证明实践}}}
 
         \vspace{\fill}
 
-    \textsc{\LARGE \kaishu{姓名\ :\ 请填写}}\\[0.5cm]
-    \textsc{\LARGE \kaishu{学号\ :\ 请填写}}\\[0.5cm]
-    \textsc{\LARGE \kaishu{专业\ :\ 请填写}}\\[0.5cm]
-    \textsc{\LARGE \kaishu{指导教师\ :\ 请填写}}\\[0.5cm]
+    \centering
+    \textsc{\LARGE \kaishu{姓名\ :\ 王为}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{学号\ :\ 2311605}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{专业\ :\ 计算机科学与技术}}\\[0.5cm]
 
     \vfill
     {\Large \today}
     \end{center}
 \end{titlepage}
 
-\renewcommand{\thefigure}{\thesection{}.\arabic{figure}}
+\renewcommand {\thefigure}{\thesection{}.\arabic{figure}}
+\renewcommand{\figurename}{图}
+\renewcommand{\contentsname}{目录}
+\cfoot{\thepage\ of \pageref{LastPage}}
 
 \clearpage
-\tableofcontents
-\newpage
 
-\begin{center}
-    {\LARGE \bfseries 基于 Shamir 秘密共享的隐私投票统计实验}\\[0.6em]
-    {\large 数据安全实验三}
-\end{center}
+\tableofcontents
+\clearpage
+
+
 
 \begin{abstract}
 本实验围绕 Shamir 门限秘密共享和隐私求和计算展开。实验场景为三名同学需要在
@@ -120,7 +164,7 @@ Alice、Bob、Charles、Douglas 四名候选人中投票选出优秀干部，但
 份额，再由各学生在本地对收到的份额进行求和。由于 Shamir 方案具有线性性质，计票员只需
 任选两个学生的求和份额，即可恢复四名候选人的总票数，并进一步计算平均投票值。实验结果
 表明，在示例投票 Alice、Bob、Alice 下，程序能够正确恢复 Alice 2 票、Bob 1 票、
-Charles 0 票、Douglas 0 票，验证了协议和代码实现的正确性。
+Charles 0 票、Douglas 0 票，验证了协议和代码实现的正确性。本实验的完整代码及相关资料已开源于 GitHub 仓库：\texttt{https://github.com/ekshub/Data\_Security/tree/main/Lab3}。
 \end{abstract}
 
 \section{实验要求}
@@ -142,7 +186,12 @@ Charles 0 票、Douglas 0 票，验证了协议和代码实现的正确性。
 \section{实验原理}
 
 \subsection{秘密共享}
-
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{p3.png}
+  \caption{秘密共享基本思想示意图}
+  \label{fig:secret-sharing-basic}
+\end{figure}
 秘密共享是一种将秘密拆分为多个子秘密的密码技术。单个参与方只能看到其中一个份额，无法
 独立恢复原始秘密；只有满足重构条件的参与方集合共同协作，才能恢复秘密。该技术可以避免
 秘密过度集中，在多方安全计算、阈值密码、密钥管理等场景中有重要应用。
@@ -153,15 +202,15 @@ Charles 0 票、Douglas 0 票，验证了协议和代码实现的正确性。
 图~\ref{fig:secret-sharing-basic} 展示了秘密共享的基本思想：秘密被拆分为多个份额，单个份额
 不能恢复秘密，只有达到门限数量的份额集合才能完成重构。
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.86\textwidth]{p3.png}
-  \caption{秘密共享基本思想示意图}
-  \label{fig:secret-sharing-basic}
-\end{figure}
+
 
 \subsection{Shamir 门限秘密共享}
-
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{p4.png}
+  \caption{Shamir 门限秘密共享多项式插值示意图}
+  \label{fig:shamir-interpolation}
+\end{figure}
 Shamir 秘密共享基于有限域上的多项式插值。对于一个 $(t,n)$ 门限方案，分享者选择一个
 次数为 $t-1$ 的随机多项式：
 
@@ -188,12 +237,7 @@ $f(0)=s$，少于 $t$ 个点则无法确定原始秘密。
 如图~\ref{fig:shamir-interpolation} 所示，Shamir 方案的核心是利用满足门限数量的点恢复
 多项式，并取 $x=0$ 处的函数值作为秘密。
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.86\textwidth]{p4.png}
-  \caption{Shamir 门限秘密共享多项式插值示意图}
-  \label{fig:shamir-interpolation}
-\end{figure}
+
 
 \subsection{隐私投票协议}
 
@@ -371,6 +415,55 @@ Alice
 $x=1,2,3$ 处的函数值。也就是说，每个投票分量都会产生三份 Shamir 份额，分别交给三名
 学生保存。这个过程对应附录中“学生投票分享模块”和“秘密共享基础函数模块”的代码。
 
+图~\ref{fig:ss-student-1}、图~\ref{fig:ss-student-2} 和图~\ref{fig:ss-student-3}
+分别展示了三名学生执行 \texttt{ss\_student.py} 的秘密分享过程。其中 Student 1 和
+Student 3 投票给 Alice，Student 2 投票给 Bob。可以看到程序针对 Alice、Bob、Charles、
+Douglas 四个候选人分别生成一次多项式，并输出对应的三个秘密份额。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{p6-1.png}
+  \caption{Student 1 执行 \texttt{python ss\_student.py} 并投票给 Alice 的截图}
+  \label{fig:ss-student-1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{p6-2.png}
+  \caption{Student 2 执行 \texttt{python ss\_student.py} 并投票给 Bob 的截图}
+  \label{fig:ss-student-2}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{p6-3.png}
+  \caption{Student 3 执行 \texttt{python ss\_student.py} 并投票给 Alice 的截图}
+  \label{fig:ss-student-3}
+\end{figure}
+
+三名学生均完成秘密分享后，实验目录中会生成九个份额文件。图~\ref{fig:share-files}
+展示了这些文件的列表，其中 \texttt{student\_i\_j.json} 表示 Student $i$ 发给
+Student $j$ 的四维秘密份额向量。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{p7.png}
+  \caption{三名学生生成的秘密份额文件列表截图}
+  \label{fig:share-files}
+\end{figure}
+
+为了进一步说明份额文件中保存的是四维秘密份额向量，而不是明文投票，图
+~\ref{fig:share-file-content} 展示了 Student 2 收到的三个份额文件内容。三个向量分别
+来自 Student 1、Student 2 和 Student 3，向量的四个位置对应 Alice、Bob、Charles、
+Douglas 四名候选人。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{p9.png}
+  \caption{查看 Student 2 收到的三个秘密份额文件内容}
+  \label{fig:share-file-content}
+\end{figure}
+
 \begin{algorithm}[H]
   \caption{学生端生成秘密份额}
   \begin{algorithmic}[1]
@@ -407,6 +500,28 @@ python count_student.py
 由于 Shamir 秘密共享具有线性性质，对份额求和等价于对原始秘密求和，因此
 \texttt{d\_1.json}、\texttt{d\_2.json}、\texttt{d\_3.json} 实际上就是总票数向量的
 三个秘密份额。
+
+图~\ref{fig:count-all-students} 展示了三名学生依次执行 \texttt{count\_student.py} 的
+过程，并在最后通过 \texttt{dir d\_*.json} 查看生成的三个求和份额文件。该步骤只输出
+各学生持有的求和份额，不直接暴露三名学生各自的投票。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{p8.png}
+  \caption{三名学生分别完成本地份额求和并生成 \texttt{d\_*.json} 的截图}
+  \label{fig:count-all-students}
+\end{figure}
+
+在计票前，计票员只需要读取任意两个求和份额。图~\ref{fig:sum-share-content}
+展示了 \texttt{d\_2.json} 和 \texttt{d\_3.json} 的内容；它们仍然是秘密份额形式的
+四维向量，并不是最终明文票数。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{p10.png}
+  \caption{查看两个求和份额文件 \texttt{d\_2.json} 与 \texttt{d\_3.json} 的内容}
+  \label{fig:sum-share-content}
+\end{figure}
 
 \begin{algorithm}[H]
   \caption{学生端本地份额求和}
@@ -516,6 +631,17 @@ Douglas: 0 票，平均投票值 0.000
   \label{fig:counter-output}
 \end{figure}
 
+为了验证 $(2,3)$ 门限结构的性质，本实验进一步指定不同的两名学生进行重构。图
+~\ref{fig:threshold-combinations} 显示，使用 $(1,2)$、$(1,3)$ 和 $(2,3)$ 三种组合
+均能恢复相同的计票结果，说明任意两个求和份额都足以重构总票数。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{p11.png}
+  \caption{指定不同两个学生的求和份额均可恢复相同计票结果}
+  \label{fig:threshold-combinations}
+\end{figure}
+
 由于秘密分享过程中会随机生成多项式的一次项系数，因此每次运行产生的秘密份额不同。但只要
 输入投票不变，最终恢复出的总票数始终一致。
 
@@ -569,9 +695,9 @@ Bob 获得 Student 2 的投票，共 $1$ 票；Charles 和 Douglas 没有获得�
 通过本实验，我对 Shamir 秘密共享的多项式构造、拉格朗日插值重构以及线性同态性质有了更
 直观的理解。秘密共享不仅可以用于秘密保存，也可以作为多方隐私计算中求和类任务的基础工具。
 
-\section{关键源码汇总}
-
-由于线上编译环境不读取实验目录中的外部代码文件，因此本节将关键源码直接嵌入报告中。
+\newpage
+\appendix
+\section{源码汇总}
 
 \subsection{秘密共享基础函数模块}
 
