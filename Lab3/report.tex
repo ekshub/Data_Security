@@ -1,0 +1,851 @@
+\documentclass[a4paper]{article}
+
+\input{style/ch_xelatex.tex}
+\input{style/scala.tex}
+
+\usepackage{siunitx}
+\usepackage{ctex}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{color,framed}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{pifont}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{minted}
+\usepackage{graphics}
+\usepackage{subfigure}
+\usepackage{pdfpages}
+\usepackage{pgfplots}
+\pgfplotsset{width=10cm,compat=1.9}
+\usepackage{multirow}
+\usepackage{footnote}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\graphicspath{ {./} }
+\floatname{algorithm}{Algorithm}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+
+\geometry{a4paper,left=2.3cm,right=2.3cm,top=2.7cm,bottom=2.7cm}
+\definecolor{paperblue}{RGB}{36,78,128}
+\definecolor{codegray}{RGB}{246,248,250}
+
+\lstset{
+language=Python,
+breaklines=true,
+basicstyle=\small\ttfamily,
+keywordstyle=\color{blue!70}\bfseries,
+commentstyle=\color{green!45!black},
+stringstyle=\color{purple!70!black},
+numbers=left,
+numberstyle=\tiny\color{gray},
+frame=single,
+backgroundcolor=\color{codegray},
+showstringspaces=false,
+tabsize=4,
+captionpos=b
+}
+
+\makeatletter
+\@addtoreset{lstlisting}{section}
+\@ifundefined{thelstlisting}
+  {\newcommand{\thelstlisting}{\thesection.\arabic{lstlisting}}}
+  {\renewcommand{\thelstlisting}{\thesection.\arabic{lstlisting}}}
+\makeatother
+
+\pagestyle{fancy}
+\lhead{\kaishu \leftmark}
+\rhead{\kaishu 数据安全实验报告}
+\lfoot{}
+\cfoot{\thepage\ of \pageref{LastPage}}
+\rfoot{}
+\renewcommand{\headrulewidth}{0.1pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+\renewcommand{\contentsname}{目录}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\lstlistingname}{代码清单}
+\renewcommand{\today}{\number\year 年 \number\month 月 \number\day 日}
+
+\begin{titlepage}
+    \begin{center}
+    \includegraphics[width=0.8\textwidth]{NKU.png}\\[1cm]
+    \vspace{20mm}
+        \textbf{\huge\kaishu{计算机学院}}\\[0.5cm]
+        \textbf{\huge\kaishu{数据安全实验报告}}\\[2.3cm]
+        \textbf{\Huge\kaishu{实验三}}\\[0.4cm]
+        \textbf{\Large\kaishu{基于 Shamir 秘密共享的隐私投票统计}}
+
+        \vspace{\fill}
+
+    \textsc{\LARGE \kaishu{姓名\ :\ 请填写}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{学号\ :\ 请填写}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{专业\ :\ 请填写}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{指导教师\ :\ 请填写}}\\[0.5cm]
+
+    \vfill
+    {\Large \today}
+    \end{center}
+\end{titlepage}
+
+\renewcommand{\thefigure}{\thesection{}.\arabic{figure}}
+
+\clearpage
+\tableofcontents
+\newpage
+
+\begin{center}
+    {\LARGE \bfseries 基于 Shamir 秘密共享的隐私投票统计实验}\\[0.6em]
+    {\large 数据安全实验三}
+\end{center}
+
+\begin{abstract}
+本实验围绕 Shamir 门限秘密共享和隐私求和计算展开。实验场景为三名同学需要在
+Alice、Bob、Charles、Douglas 四名候选人中投票选出优秀干部，但不希望直接公开自己的
+投票结果。实验采用 $(2,3)$ Shamir 秘密共享方案，将每名学生的投票向量拆分为三个秘密
+份额，再由各学生在本地对收到的份额进行求和。由于 Shamir 方案具有线性性质，计票员只需
+任选两个学生的求和份额，即可恢复四名候选人的总票数，并进一步计算平均投票值。实验结果
+表明，在示例投票 Alice、Bob、Alice 下，程序能够正确恢复 Alice 2 票、Bob 1 票、
+Charles 0 票、Douglas 0 票，验证了协议和代码实现的正确性。
+\end{abstract}
+
+\section{实验要求}
+
+本次实验要求使用 Shamir 秘密共享实现三名同学对班级优秀干部候选人的隐私投票统计。候选人
+包括 Alice、Bob、Charles、Douglas。每名学生的投票不直接交给计票员，而是先拆分为秘密
+份额并分发给三个参与方，随后在秘密份额上进行求和计算。
+
+实验需要完成以下内容：
+
+\begin{enumerate}[itemsep=0.2em]
+  \item 基于 $(2,3)$ Shamir 门限秘密共享实现单个秘密值的分享和重构。
+  \item 将每名学生的投票表示为四维向量，例如投票给 Alice 表示为 $[1,0,0,0]$。
+  \item 三名学生分别对自己的投票向量进行秘密分享，并将份额分发给三个学生。
+  \item 每名学生读取自己收到的所有份额，并在有限域中完成本地求和。
+  \item 计票员任选两个学生的求和份额，恢复各候选人的总票数和平均投票值。
+\end{enumerate}
+
+\section{实验原理}
+
+\subsection{秘密共享}
+
+秘密共享是一种将秘密拆分为多个子秘密的密码技术。单个参与方只能看到其中一个份额，无法
+独立恢复原始秘密；只有满足重构条件的参与方集合共同协作，才能恢复秘密。该技术可以避免
+秘密过度集中，在多方安全计算、阈值密码、密钥管理等场景中有重要应用。
+
+按照重构条件和份额结构的不同，秘密共享可以分为门限秘密共享、多重秘密共享、多秘密共享、
+可验证秘密共享和动态秘密共享等类型。本实验关注其中的门限秘密共享。
+
+图~\ref{fig:secret-sharing-basic} 展示了秘密共享的基本思想：秘密被拆分为多个份额，单个份额
+不能恢复秘密，只有达到门限数量的份额集合才能完成重构。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{p3.png}
+  \caption{秘密共享基本思想示意图}
+  \label{fig:secret-sharing-basic}
+\end{figure}
+
+\subsection{Shamir 门限秘密共享}
+
+Shamir 秘密共享基于有限域上的多项式插值。对于一个 $(t,n)$ 门限方案，分享者选择一个
+次数为 $t-1$ 的随机多项式：
+
+\[
+    f(x)=s+a_1x+a_2x^2+\cdots+a_{t-1}x^{t-1}\pmod p ,
+\]
+
+其中 $s$ 是待分享的秘密，$p$ 是大素数。随后分享者计算 $n$ 个不同点上的函数值
+$(x_i,f(x_i))$，并分别发给不同参与方。任意不少于 $t$ 个点都可以通过拉格朗日插值恢复
+$f(0)=s$，少于 $t$ 个点则无法确定原始秘密。
+
+本实验采用 $(2,3)$ 门限方案，因此多项式为一次形式：
+
+\[
+    f(x)=s+ax\pmod p .
+\]
+
+只要获得任意两个秘密份额，就能恢复常数项 $s$。本实验模数取
+
+\[
+    p=1000000007 .
+\]
+
+如图~\ref{fig:shamir-interpolation} 所示，Shamir 方案的核心是利用满足门限数量的点恢复
+多项式，并取 $x=0$ 处的函数值作为秘密。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{p4.png}
+  \caption{Shamir 门限秘密共享多项式插值示意图}
+  \label{fig:shamir-interpolation}
+\end{figure}
+
+\subsection{隐私投票协议}
+
+本实验将候选人顺序固定为
+
+\[
+    [Alice,\ Bob,\ Charles,\ Douglas] .
+\]
+
+若某学生投票给 Alice，则其投票向量为 $[1,0,0,0]$；若投票给 Bob，则向量为
+$[0,1,0,0]$。设三名学生的投票向量分别为 $\boldsymbol{v}_1,\boldsymbol{v}_2,
+\boldsymbol{v}_3$。每名学生对投票向量的每个分量分别进行 Shamir 分享。
+
+对于某一个候选人，以 Alice 为例，三名学生的私密输入分别为 $a,b,c$。Student 1、
+Student 2、Student 3 分别收到关于 $a,b,c$ 的份额，并本地计算：
+
+\[
+    d_1=a_1+b_1+c_1,\quad
+    d_2=a_2+b_2+c_2,\quad
+    d_3=a_3+b_3+c_3 .
+\]
+
+由于 Shamir 秘密共享具有线性性质，$d_1,d_2,d_3$ 正好是秘密 $a+b+c$ 的三个份额。
+因此计票员任选两个求和份额，例如 $d_2,d_3$，即可恢复 Alice 的总票数。对四个候选人
+分别执行同样过程，即可得到完整计票结果。
+
+本实验协议的整体流程如图~\ref{fig:voting-protocol} 所示。三名学生先分别分享投票向量，
+随后各参与方在本地对收到的份额求和，最后由计票员选取两个求和份额恢复各候选人的票数。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{p5.png}
+  \caption{基于秘密共享的隐私投票统计协议流程图}
+  \label{fig:voting-protocol}
+\end{figure}
+
+\section{实验环境}
+
+本实验在 Windows PowerShell 环境下完成，使用 Python 3 编写程序。实验目录为：
+
+\begin{lstlisting}[language=bash,caption={实验目录}]
+D:\document\CS\Data_Security\Lab3\vote
+\end{lstlisting}
+
+程序文件结构如表 \ref{tab:files} 所示。
+
+\begin{table}[H]
+  \centering
+  \caption{程序文件结构}
+  \label{tab:files}
+  \begin{tabularx}{0.95\textwidth}{lX}
+    \toprule
+    文件 & 功能 \\
+    \midrule
+    \texttt{ss\_function.py} & 实现快速幂、多项式生成、多项式求值、拉格朗日插值重构和向量求和等基础函数。 \\
+    \texttt{ss\_student.py} & 学生端投票脚本，负责输入投票并生成发给三名学生的秘密份额。 \\
+    \texttt{count\_student.py} & 学生端求和脚本，负责读取自己收到的份额并计算本地求和份额。 \\
+    \texttt{vote\_counter.py} & 计票员脚本，负责读取任意两个学生的求和份额并恢复最终票数。 \\
+    \texttt{demo.py} & 自动演示脚本，用于一键完成秘密分享、份额求和和计票恢复流程。 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{程序实现}
+
+\texttt{ss\_function.py} 提供底层有限域运算和插值函数，其他模块在此基础上完成学生端
+分享、份额求和和计票恢复。实验过程中的秘密分享、份额求和与重构计票三个步骤，分别对应
+本节介绍的学生端分享模块、学生端份额求和模块和计票员恢复模块。
+
+\subsection{秘密共享基础函数}
+
+\texttt{ss\_function.py} 是本实验的核心工具文件。函数 \texttt{quickpower} 使用快速幂算法
+计算模幂，既用于多项式求值，也用于根据费马小定理计算模逆元。函数
+\texttt{get\_polynomial} 以秘密值为常数项，随机生成一次多项式。函数
+\texttt{restructure\_polynomial} 使用拉格朗日插值在 $x=0$ 处恢复秘密，核心代码如
+代码清单 \ref{lst:reconstruct-core} 所示。
+
+\begin{lstlisting}[language=Python,caption={秘密重构核心代码},label={lst:reconstruct-core}]
+def restructure_polynomial(x, fx, t, p=P):
+    if len(x) < t or len(fx) < t:
+        raise ValueError("not enough shares to reconstruct the secret")
+
+    ans = 0
+    for i in range(t):
+        basis = 1
+        for j in range(t):
+            if i == j:
+                continue
+            denominator = (x[i] - x[j]) % p
+            basis = (-basis * x[j] * quickpower(denominator, p - 2, p)) % p
+        ans = (ans + basis * (fx[i] % p)) % p
+    return ans
+\end{lstlisting}
+
+\subsection{学生端秘密分享}
+
+\texttt{ss\_student.py} 允许学生输入候选人姓名，也可以直接输入四维投票向量。程序会对投票
+向量中的四个分量分别进行秘密分享，并生成 \texttt{student\_i\_j.json} 文件。其中
+\texttt{i} 表示投票学生编号，\texttt{j} 表示接收份额的学生编号。
+
+该模块的核心逻辑是对每个候选人分量调用秘密分享函数，即将单个秘密值的 Shamir 分享扩展
+到四维投票向量。由于每个分量只可能为 $0$ 或 $1$，最终各分量的重构结果就分别代表对应
+候选人的票数。
+
+例如 Student 1 投票给 Alice 后，会生成：
+
+\begin{lstlisting}[language=bash,caption={Student 1 生成的份额文件}]
+student_1_1.json
+student_1_2.json
+student_1_3.json
+\end{lstlisting}
+
+这些文件中保存的是四名候选人对应的秘密份额向量。
+
+\subsection{学生端份额求和}
+
+\texttt{count\_student.py} 用于每名学生读取所有投票者发给自己的份额。例如 Student 2 需要
+读取：
+
+\begin{lstlisting}[language=bash,caption={Student 2 读取的份额文件}]
+student_1_2.json
+student_2_2.json
+student_3_2.json
+\end{lstlisting}
+
+随后程序在模 $p$ 下对三个份额向量按分量求和，得到 \texttt{d\_2.json}。该文件不是明文
+票数，而是总票数向量对应多项式在 $x=2$ 处的份额。
+
+这一部分对应本实验中的本地份额求和步骤。每个学生只处理自己收到的份额向量，不需要知道
+其他学生的原始投票，因此该步骤不会泄露单个投票者的选择。
+
+\subsection{计票员恢复总票数}
+
+\texttt{vote\_counter.py} 默认读取 \texttt{d\_2.json} 和 \texttt{d\_3.json}，并对四个
+候选人分别执行拉格朗日插值，恢复总票数。程序也支持通过命令行参数指定任意两个学生：
+
+\begin{lstlisting}[language=bash,caption={指定两个学生进行重构}]
+python vote_counter.py --students 1 3
+\end{lstlisting}
+
+恢复出的总票数除以学生人数 $3$，即可得到每名候选人的平均投票值。
+
+该模块把拉格朗日重构应用于四个候选人的求和份额。由于输入已经是各参与方本地求和后的
+份额，重构结果不是某个学生的投票，而是全体学生对该候选人的总票数。
+
+\section{实验过程}
+
+\subsection{交互式运行流程}
+
+首先进入实验目录：
+
+\begin{lstlisting}[language=bash,caption={进入实验目录}]
+cd vote
+\end{lstlisting}
+
+三名学生依次运行 \texttt{ss\_student.py}，输入参与方编号和投票对象：
+
+\begin{lstlisting}[language=bash,caption={三名学生生成秘密份额}]
+python ss_student.py
+1
+Alice
+
+python ss_student.py
+2
+Bob
+
+python ss_student.py
+3
+Alice
+\end{lstlisting}
+
+这一阶段调用的是学生投票分享模块。程序先将候选人姓名转换为四维投票向量，然后对每个
+分量分别调用 \texttt{share\_secret}。在该函数内部，\texttt{get\_polynomial} 以投票值
+作为常数项构造一次多项式 $f(x)=s+ax$，再通过 \texttt{count\_polynomial} 计算
+$x=1,2,3$ 处的函数值。也就是说，每个投票分量都会产生三份 Shamir 份额，分别交给三名
+学生保存。这个过程对应附录中“学生投票分享模块”和“秘密共享基础函数模块”的代码。
+
+\begin{algorithm}[H]
+  \caption{学生端生成秘密份额}
+  \begin{algorithmic}[1]
+    \Require 学生编号 $id$，投票对象或四维投票向量 $\boldsymbol{v}$
+    \Ensure 发给三名学生的份额文件
+    \State 将投票对象转换为 $\boldsymbol{v}=[v_{Alice},v_{Bob},v_{Charles},v_{Douglas}]$
+    \For{每个候选人分量 $v_c$}
+      \State 随机选择 $a\in \mathbb{Z}_p$，构造 $f_c(x)=v_c+ax\pmod p$
+      \For{$i=1$ to $3$}
+        \State 计算份额 $share_{c,i}=f_c(i)$
+      \EndFor
+    \EndFor
+    \State 将四个候选人的份额按接收方分别写入三个份额文件
+  \end{algorithmic}
+\end{algorithm}
+
+然后三名学生分别执行份额求和：
+
+\begin{lstlisting}[language=bash,caption={三名学生计算本地求和份额}]
+python count_student.py
+1
+
+python count_student.py
+2
+
+python count_student.py
+3
+\end{lstlisting}
+
+这一阶段运行的是份额求和模块。以 Student 2 为例，程序读取
+\texttt{student\_1\_2.json}、\texttt{student\_2\_2.json} 和
+\texttt{student\_3\_2.json}，这些文件分别是三名投票者发给 Student 2 的份额向量。
+随后程序调用 \texttt{sum\_vectors} 对三个向量按分量求和，得到 \texttt{d\_2.json}。
+由于 Shamir 秘密共享具有线性性质，对份额求和等价于对原始秘密求和，因此
+\texttt{d\_1.json}、\texttt{d\_2.json}、\texttt{d\_3.json} 实际上就是总票数向量的
+三个秘密份额。
+
+\begin{algorithm}[H]
+  \caption{学生端本地份额求和}
+  \begin{algorithmic}[1]
+    \Require 当前学生编号 $id$
+    \Ensure 求和份额文件 \texttt{d\_id.json}
+    \State 读取三名投票者发给当前学生的份额向量
+    \State 初始化 $\boldsymbol{d}_{id}\gets [0,0,0,0]$
+    \For{每个投票者份额向量 $\boldsymbol{s}$}
+      \State $\boldsymbol{d}_{id}\gets \boldsymbol{d}_{id}+\boldsymbol{s}\pmod p$
+    \EndFor
+    \State 写入 \texttt{d\_id.json}
+  \end{algorithmic}
+\end{algorithm}
+
+最后计票员恢复最终票数：
+
+\begin{lstlisting}[language=bash,caption={计票员恢复结果}]
+python vote_counter.py
+\end{lstlisting}
+
+这一阶段运行的是计票恢复模块。默认情况下，计票员读取 Student 2 和 Student 3 的求和
+份额，并对 Alice、Bob、Charles、Douglas 四个分量分别调用
+\texttt{reconstruct\_secret}。该函数进一步调用代码清单 \ref{lst:reconstruct-core} 中的
+\texttt{restructure\_polynomial}，利用拉格朗日插值恢复 $f(0)$。由于此时重构对象是
+求和后的份额，恢复出的 $f(0)$ 就是对应候选人的总票数，而不是某个单独学生的投票值。
+
+\begin{algorithm}[H]
+  \caption{计票员从两个求和份额恢复总票数}
+  \begin{algorithmic}[1]
+    \Require 两个学生编号，例如 $2,3$，以及对应求和份额 $\boldsymbol{d}_2,\boldsymbol{d}_3$
+    \Ensure 四名候选人的总票数
+    \For{每个候选人分量 $c$}
+      \State 取两个点 $(2,d_{2,c})$ 和 $(3,d_{3,c})$
+      \State 使用拉格朗日插值计算 $d_c=f_c(0)$
+      \State 输出候选人 $c$ 的票数 $d_c$ 和平均值 $d_c/3$
+    \EndFor
+  \end{algorithmic}
+\end{algorithm}
+
+\subsection{自动演示流程}
+
+为了便于复现实验，代码中提供了 \texttt{demo.py}。该脚本默认设置三名学生投票为
+Alice、Bob、Alice，并自动完成所有文件生成和计票恢复。
+
+\begin{lstlisting}[language=bash,caption={自动运行完整实验}]
+python demo.py
+\end{lstlisting}
+
+图~\ref{fig:demo-output} 展示了 \texttt{demo.py} 的完整运行过程。可以看到程序依次输出原始
+投票、每个候选人对应的随机多项式、三个学生持有的求和份额，以及最终恢复出的票数。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{p1.png}
+  \caption{\texttt{python demo.py} 的完整流程截图}
+  \label{fig:demo-output}
+\end{figure}
+
+\section{实验结果}
+
+本实验使用如下示例投票数据进行验证。
+
+\begin{table}[H]
+  \centering
+  \caption{示例投票数据}
+  \label{tab:votes}
+  \begin{tabular}{lrrrr}
+    \toprule
+    学生 & Alice & Bob & Charles & Douglas \\
+    \midrule
+    Student 1 & 1 & 0 & 0 & 0 \\
+    Student 2 & 0 & 1 & 0 & 0 \\
+    Student 3 & 1 & 0 & 0 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+执行 \texttt{python demo.py} 后，程序输出原始投票、随机多项式、各学生持有的求和份额，并
+使用 Student 2 和 Student 3 的求和份额重构总票数。一次运行的核心结果如下：
+
+\begin{lstlisting}[language=bash,caption={自动演示输出结果}]
+使用 Student_2 和 Student_3 的求和份额重构得到：
+Alice: 2 票，平均投票值 0.667
+Bob: 1 票，平均投票值 0.333
+Charles: 0 票，平均投票值 0.000
+Douglas: 0 票，平均投票值 0.000
+\end{lstlisting}
+
+在 \texttt{demo.py} 运行完成后继续执行 \texttt{python vote\_counter.py}，得到相同结果：
+
+\begin{lstlisting}[language=bash,caption={计票脚本输出结果}]
+计票结果：
+Alice: 2 票，平均投票值 0.667
+Bob: 1 票，平均投票值 0.333
+Charles: 0 票，平均投票值 0.000
+Douglas: 0 票，平均投票值 0.000
+\end{lstlisting}
+
+图~\ref{fig:counter-output} 展示了单独运行计票脚本的结果。计票员只读取已经生成的两个求和
+份额文件，即可恢复与自动演示一致的最终统计结果。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{p2.png}
+  \caption{\texttt{python vote\_counter.py} 的最终计票截图}
+  \label{fig:counter-output}
+\end{figure}
+
+由于秘密分享过程中会随机生成多项式的一次项系数，因此每次运行产生的秘密份额不同。但只要
+输入投票不变，最终恢复出的总票数始终一致。
+
+\section{正确性分析}
+
+根据表 \ref{tab:votes} 可知，Alice 获得 Student 1 和 Student 3 的投票，共 $2$ 票；
+Bob 获得 Student 2 的投票，共 $1$ 票；Charles 和 Douglas 没有获得投票，均为 $0$ 票。
+程序恢复结果与明文统计结果完全一致。
+
+从平均值角度看：
+
+\[
+    \overline{Alice}=\frac{2}{3}=0.667,\quad
+    \overline{Bob}=\frac{1}{3}=0.333,
+\]
+
+\[
+    \overline{Charles}=0,\quad
+    \overline{Douglas}=0 .
+\]
+
+这说明本实验实现的协议既能完成隐私求和，也能在求和结果基础上进一步计算平均值。
+
+\section{安全性与局限性分析}
+
+本实验中，每个学生只看到自己收到的秘密份额。由于采用 $(2,3)$ 门限结构，单个份额无法
+恢复投票者的原始投票值，计票员也只在最终阶段接触求和份额，而不是每名学生的明文投票。
+
+该方案的主要优势是：
+
+\begin{itemize}[itemsep=0.2em]
+  \item 可以在不直接公开个人投票的情况下完成总票数统计。
+  \item 任意两个求和份额即可重构结果，允许一个参与方缺席。
+  \item 份额上的加法与秘密上的加法保持一致，适合实现求和和平均值等线性计算。
+\end{itemize}
+
+同时，该实验实现仍有一些局限：
+
+\begin{itemize}[itemsep=0.2em]
+  \item 参与方数量和门限值需要提前确定。
+  \item 当前实现默认参与方诚实执行协议，尚未加入份额正确性验证机制。
+  \item 文件分发模拟了网络通信，真实系统中还需要考虑认证、传输加密和恶意参与方问题。
+\end{itemize}
+
+\section{实验结论}
+
+本实验成功实现了基于 Shamir $(2,3)$ 门限秘密共享的隐私投票统计。三名学生分别将自己的
+投票向量拆分为秘密份额，各学生对收到的份额进行本地求和，计票员再任选两个求和份额恢复
+总票数。实验结果证明，程序能够正确恢复四名候选人的得票数，并计算平均投票值。
+
+通过本实验，我对 Shamir 秘密共享的多项式构造、拉格朗日插值重构以及线性同态性质有了更
+直观的理解。秘密共享不仅可以用于秘密保存，也可以作为多方隐私计算中求和类任务的基础工具。
+
+\section{关键源码汇总}
+
+由于线上编译环境不读取实验目录中的外部代码文件，因此本节将关键源码直接嵌入报告中。
+
+\subsection{秘密共享基础函数模块}
+
+\begin{lstlisting}[language=Python,caption={秘密共享基础函数模块}]
+import random
+from typing import Iterable, List, Sequence
+
+
+P = 1_000_000_007
+
+
+def quickpower(a: int, b: int, p: int = P) -> int:
+    """Return a^b mod p."""
+    a %= p
+    ans = 1
+    while b:
+        if b & 1:
+            ans = (ans * a) % p
+        b >>= 1
+        a = (a * a) % p
+    return ans
+
+
+def get_polynomial(x0: int, degree: int, p: int = P, name: str = "") -> List[int]:
+    """Build a random polynomial whose constant term is x0."""
+    coefficients = [x0 % p]
+    for _ in range(degree):
+        coefficients.append(random.randrange(0, p))
+
+    label = f"f{name}" if name else "f"
+    items = [str(coefficients[0])]
+    for i in range(1, degree + 1):
+        items.append(f"{coefficients[i]}x^{i}")
+    print(f"{label}=" + "+".join(items))
+    return coefficients
+
+
+def count_polynomial(f: Sequence[int], x: int, p: int = P) -> int:
+    """Evaluate polynomial f at x in finite field Z_p."""
+    ans = 0
+    for i, coefficient in enumerate(f):
+        ans = (ans + coefficient * quickpower(x, i, p)) % p
+    return ans
+
+
+def restructure_polynomial(x: Sequence[int], fx: Sequence[int], t: int, p: int = P) -> int:
+    """Reconstruct f(0) from t Shamir shares by Lagrange interpolation."""
+    if len(x) < t or len(fx) < t:
+        raise ValueError("not enough shares to reconstruct the secret")
+
+    ans = 0
+    for i in range(t):
+        basis = 1
+        for j in range(t):
+            if i == j:
+                continue
+            denominator = (x[i] - x[j]) % p
+            basis = (-basis * x[j] * quickpower(denominator, p - 2, p)) % p
+        ans = (ans + basis * (fx[i] % p)) % p
+    return ans
+
+
+def share_secret(secret: int, threshold: int = 2, n: int = 3, p: int = P, name: str = "") -> List[int]:
+    """Split one secret into n shares under a (threshold, n) scheme."""
+    polynomial = get_polynomial(secret, threshold - 1, p, name)
+    return [count_polynomial(polynomial, i, p) for i in range(1, n + 1)]
+
+
+def reconstruct_secret(xs: Sequence[int], ys: Sequence[int], p: int = P) -> int:
+    """Reconstruct a secret from the provided shares."""
+    return restructure_polynomial(xs, ys, len(xs), p)
+
+
+def sum_vectors(vectors: Iterable[Sequence[int]], p: int = P) -> List[int]:
+    """Add vectors componentwise in Z_p."""
+    result = None
+    for vector in vectors:
+        if result is None:
+            result = [0] * len(vector)
+        if len(vector) != len(result):
+            raise ValueError("vectors must have the same length")
+        for i, value in enumerate(vector):
+            result[i] = (result[i] + value) % p
+    return result or []
+\end{lstlisting}
+
+\subsection{学生投票分享模块}
+
+\begin{lstlisting}[language=Python,caption={学生投票分享模块}]
+import json
+
+import ss_function as ss_f
+
+
+CANDIDATES = ["Alice", "Bob", "Charles", "Douglas"]
+SHARE_X = [1, 2, 3]
+
+
+def parse_vote(text: str):
+    text = text.strip()
+    if text in CANDIDATES:
+        return [1 if candidate == text else 0 for candidate in CANDIDATES]
+
+    values = [int(item.strip()) for item in text.split(",")]
+    if len(values) != len(CANDIDATES):
+        raise ValueError("投票向量长度必须为 4")
+    if any(value not in (0, 1) for value in values):
+        raise ValueError("投票值只能为 0 或 1")
+    return values
+
+
+def main():
+    print(f"模数 p：{ss_f.P}")
+    student_id = int(input("请输入参与方 id: "))
+    vote_text = input("请输入投票对象(Alice/Bob/Charles/Douglas)或投票向量(如 1,0,0,0): ")
+    vote = parse_vote(vote_text)
+
+    print(f"Student_{student_id} 的投票向量：{dict(zip(CANDIDATES, vote))}")
+    receiver_shares = {str(i): [] for i in SHARE_X}
+
+    for index, secret in enumerate(vote):
+        shares_y = ss_f.share_secret(secret, threshold=2, n=3, name=f"_{student_id}_{CANDIDATES[index]}")
+        print(f"{CANDIDATES[index]} 的秘密份额：")
+        for receiver_id, share_y in zip(SHARE_X, shares_y):
+            print(f"({receiver_id}, {share_y})")
+            receiver_shares[str(receiver_id)].append(share_y)
+
+    for receiver_id in SHARE_X:
+        filename = f"student_{student_id}_{receiver_id}.json"
+        with open(filename, "w", encoding="utf-8") as f:
+            json.dump(receiver_shares[str(receiver_id)], f, ensure_ascii=False)
+        print(f"已写入 {filename}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\subsection{份额求和模块}
+
+\begin{lstlisting}[language=Python,caption={份额求和模块}]
+import json
+
+import ss_function as ss_f
+
+
+def main():
+    student_id = int(input("请输入参与方 id: "))
+    data = []
+
+    for owner_id in range(1, 4):
+        filename = f"student_{owner_id}_{student_id}.json"
+        with open(filename, "r", encoding="utf-8") as f:
+            data.append(json.load(f))
+
+    d = ss_f.sum_vectors(data)
+    output = f"d_{student_id}.json"
+    with open(output, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+
+    print(f"Student_{student_id} 的求和份额为：{d}")
+    print(f"已写入 {output}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\subsection{计票恢复模块}
+
+\begin{lstlisting}[language=Python,caption={计票恢复模块}]
+import argparse
+import json
+
+import ss_function as ss_f
+
+
+CANDIDATES = ["Alice", "Bob", "Charles", "Douglas"]
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Recover vote totals from two summed Shamir shares.")
+    parser.add_argument("--students", nargs=2, type=int, default=[2, 3], help="用于重构的两个学生 id")
+    args = parser.parse_args()
+
+    summed_shares = []
+    for student_id in args.students:
+        filename = f"d_{student_id}.json"
+        with open(filename, "r", encoding="utf-8") as f:
+            summed_shares.append(json.load(f))
+
+    totals = []
+    for candidate_index in range(len(CANDIDATES)):
+        ys = [share[candidate_index] for share in summed_shares]
+        totals.append(ss_f.reconstruct_secret(args.students, ys))
+
+    print("计票结果：")
+    for candidate, total in zip(CANDIDATES, totals):
+        print(f"{candidate}: {total} 票，平均投票值 {total / 3:.3f}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\subsection{自动演示模块}
+
+\begin{lstlisting}[language=Python,caption={自动演示模块}]
+import json
+from pathlib import Path
+
+import ss_function as ss_f
+
+
+CANDIDATES = ["Alice", "Bob", "Charles", "Douglas"]
+VOTES = {
+    1: [1, 0, 0, 0],
+    2: [0, 1, 0, 0],
+    3: [1, 0, 0, 0],
+}
+
+
+def cleanup():
+    for pattern in ("student_*_*.json", "d_*.json"):
+        for path in Path(".").glob(pattern):
+            path.unlink()
+
+
+def main():
+    cleanup()
+    print(f"模数 p：{ss_f.P}")
+    print("原始投票：")
+    for student_id, vote in VOTES.items():
+        print(f"Student_{student_id}: {dict(zip(CANDIDATES, vote))}")
+
+    receiver_shares = {receiver_id: [] for receiver_id in range(1, 4)}
+    for owner_id, vote in VOTES.items():
+        per_receiver = {receiver_id: [] for receiver_id in range(1, 4)}
+        for candidate, secret in zip(CANDIDATES, vote):
+            shares = ss_f.share_secret(secret, threshold=2, n=3, name=f"_{owner_id}_{candidate}")
+            for receiver_id, share_y in enumerate(shares, start=1):
+                per_receiver[receiver_id].append(share_y)
+
+        for receiver_id, shares in per_receiver.items():
+            with open(f"student_{owner_id}_{receiver_id}.json", "w", encoding="utf-8") as f:
+                json.dump(shares, f, ensure_ascii=False)
+
+    for receiver_id in range(1, 4):
+        data = []
+        for owner_id in range(1, 4):
+            with open(f"student_{owner_id}_{receiver_id}.json", "r", encoding="utf-8") as f:
+                data.append(json.load(f))
+        d = ss_f.sum_vectors(data)
+        receiver_shares[receiver_id] = d
+        with open(f"d_{receiver_id}.json", "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False)
+
+    print("各学生持有的求和份额：")
+    for receiver_id, share in receiver_shares.items():
+        print(f"d_{receiver_id}: {share}")
+
+    totals = []
+    used_students = [2, 3]
+    for candidate_index in range(len(CANDIDATES)):
+        ys = [receiver_shares[student_id][candidate_index] for student_id in used_students]
+        totals.append(ss_f.reconstruct_secret(used_students, ys))
+
+    print("使用 Student_2 和 Student_3 的求和份额重构得到：")
+    for candidate, total in zip(CANDIDATES, totals):
+        print(f"{candidate}: {total} 票，平均投票值 {total / 3:.3f}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\end{document}
