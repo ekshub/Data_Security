@@ -1,0 +1,971 @@
+\documentclass[a4paper]{article}
+
+\input{style/ch_xelatex.tex}
+\input{style/scala.tex}
+
+%代码段设置
+\lstset{numbers=left,
+basicstyle=\tiny,
+numberstyle=\tiny,
+keywordstyle=\color{blue!70},
+commentstyle=\color{red!50!green!50!blue!50},
+frame=single, rulesepcolor=\color{red!20!green!20!blue!20},
+escapeinside=``
+}
+\usepackage{siunitx}
+\usepackage{tabularx}
+\graphicspath{ {./} } % 图片与tex文件同目录
+\usepackage{ctex}
+\usepackage{graphicx}
+\usepackage{color,framed}%文本框
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{amssymb}
+\usepackage{enumerate}
+\usepackage{xcolor}
+\usepackage{bm}
+\usepackage{lastpage}%获得总页数
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{geometry}
+\usepackage{minted}
+\usepackage{graphics}
+\usepackage{subfigure}
+\usepackage{float}
+\usepackage{pdfpages}
+\usepackage{pgfplots}
+\pgfplotsset{width=10cm,compat=1.9}
+\usepackage{multirow}
+\usepackage{footnote}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{pifont}
+\newcommand{\cmark}{\textcolor{green!55!black}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{red!60!black}{\ding{55}}}
+\newcommand{\pmark}{\ensuremath{\triangle}}
+\definecolor{rowhl}{RGB}{235,242,252}
+\newcommand{\codecomment}[1]{\textcolor{blue!80!black}{#1}}
+%-----------------------伪代码------------------
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Algorithm}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+\usepackage{lipsum}
+\makeatletter
+\newenvironment{breakablealgorithm}
+  {% \begin{breakablealgorithm}
+  \begin{center}
+     \refstepcounter{algorithm}% New algorithm
+     \hrule height.8pt depth0pt \kern2pt% \@fs@pre for \@fs@ruled
+     \renewcommand{\caption}[2][\relax]{% Make a new \caption
+      {\raggedright\textbf{\ALG@name~\thealgorithm} ##2\par}%
+      \ifx\relax##1\relax % #1 is \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##2}%
+      \else % #1 is not \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##1}%
+      \fi
+      \kern2pt\hrule\kern2pt
+     }
+  }{% \end{breakablealgorithm}
+     \kern2pt\hrule\relax% \@fs@post for \@fs@ruled
+  \end{center}
+  }
+\makeatother
+%------------------------代码-------------------
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+
+\usepackage{enumitem} % Added for list styling
+\usepackage{longtable} % Added for multi-page tables
+\usepackage{array} % Added for fixed-width table columns
+
+\lstset{
+language=Verilog,
+breaklines,
+basicstyle=\small\ttfamily,
+escapeinside=``,
+keywordstyle=\color{ blue!70} \bfseries,
+commentstyle=\color{red!50!green!50!blue!50},%
+stringstyle=\ttfamily,%
+extendedchars=false,%
+linewidth=\textwidth,%
+numbers=left,%
+numberstyle=\tiny \color{blue!50},%
+frame=trbl,%
+rulesepcolor= \color{ red!20!green!20!blue!20}
+}
+
+%-------------------------页面边距--------------
+\geometry{a4paper,left=2.3cm,right=2.3cm,top=2.7cm,bottom=2.7cm}
+%-------------------------页眉页脚--------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\lhead{\kaishu \leftmark}
+\rhead{\kaishu 数据安全实验报告}
+\lfoot{}
+\cfoot{\thepage}
+\rfoot{}
+\renewcommand{\headrulewidth}{0.1pt}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\newcommand{\HRulegrossa}{\rule{\linewidth}{1.2mm}}
+\setlength{\textfloatsep}{10mm}
+%--------------------文档内容--------------------
+
+\begin{document}
+\renewcommand{\contentsname}{目\ 录}
+\renewcommand{\appendixname}{附录}
+\renewcommand{\appendixpagename}{附录}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\today}{\number\year 年 \number\month 月 \number\day 日}
+
+%-------------------------封面----------------
+\begin{titlepage}
+    \begin{center}
+    \includegraphics[width=0.8\textwidth]{NKU.png}\\[1cm]
+    \vspace{20mm}
+        \textbf{\huge\textbf{\kaishu{计算机学院}}}\\[0.5cm]
+        \textbf{\huge{\kaishu{数据安全实验报告}}}\\[2.3cm]
+        \textbf{\Huge\textbf{\kaishu{实验二}}}
+
+        \vspace{\fill}
+
+    \centering
+    \textsc{\LARGE \kaishu{姓名\ :\ 王为}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{学号\ :\ 2311605}}\\[0.5cm]
+    \textsc{\LARGE \kaishu{专业\ :\ 计算机科学与技术}}\\[0.5cm]
+
+    \vfill
+    {\Large \today}
+    \end{center}
+\end{titlepage}
+
+\renewcommand {\thefigure}{\thesection{}.\arabic{figure}}
+\renewcommand{\figurename}{图}
+\renewcommand{\contentsname}{目录}
+\cfoot{\thepage\ of \pageref{LastPage}}
+
+\clearpage
+
+\tableofcontents
+\clearpage
+
+\begin{center}
+    {\LARGE \bfseries 基于 libsnark 的多项式知识证明实验}\\[0.6em]
+    {\large 数据安全实验二}
+\end{center}
+
+\begin{abstract}
+本实验围绕零知识证明中的电路化建模与 zk-SNARK 证明流程展开。实验命题为：公开值
+$out=35$ 已知，证明方 Alice 需要在不泄露私密输入 $x$ 的前提下，证明自己知道满足
+$x^3+x+5=out$ 的解。实验中我将该多项式关系转换为 Rank-1 Constraint System
+（R1CS），使用 libsnark 构造 protoboard，并分别实现公共参数生成、证明生成和证明验证。
+实验结果表明，当私密输入为 $x=3$ 时，证明能够通过验证；当输入改为不满足方程的
+$x=4$ 时，证明生成阶段直接拒绝该 witness，说明约束系统正确刻画了待证明命题。
+\end{abstract}
+
+\section{实验目的}
+
+本实验的目标是理解 zk-SNARK 中从数学命题到可验证证明的完整路径。具体而言，我需要完成
+三个层面的工作：首先，将待证明的多项式关系转化为算术电路；其次，使用 R1CS 约束描述该
+电路，并在 protoboard 中实现变量、约束和 witness 的绑定；最后，调用 libsnark 的
+Groth16 风格接口完成 setup、prove 和 verify 三个阶段。
+
+本实验关注的命题不是直接公开 $x$ 的值，而是证明方知道某个私密 $x$，使得公开输出
+$out=35$ 满足
+\[
+    x^3+x+5=out .
+\]
+其中 $x=3$ 是有效 witness，因为 $3^3+3+5=35$。
+
+\section{问题建模}
+
+\subsection{公开输入与私密输入}
+
+在零知识证明语境下，验证方只应当看到公开输入和证明本身。本实验中公开输入为
+$out=35$，私密输入为 $x$。因此，我将 protoboard 中第一个变量设置为 public input，
+其余变量均作为 auxiliary input。这样，验证算法只需要验证密钥、公开输入 $out$ 和 proof，
+不会接触 $x$ 及中间变量。
+
+\begin{table}[H]
+    \centering
+    \caption{变量语义划分}
+    \begin{tabular}{lll}
+        \toprule
+        变量 & 类型 & 含义 \\
+        \midrule
+        $out$ & 公开输入 & 多项式输出，固定为 $35$ \\
+        $x$ & 私密输入 & Alice 掌握的方程解，本实验取 $3$ \\
+        $w_1$ & 私密中间变量 & $x^2$ \\
+        $w_2$ & 私密中间变量 & $x^3$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{算术电路}
+
+为了将 $x^3+x+5=out$ 表示为 R1CS，我将计算过程拆成两个乘法门和一个线性约束：
+\[
+    w_1=x\cdot x,
+\]
+\[
+    w_2=w_1\cdot x,
+\]
+\[
+    w_2+x+5=out.
+\]
+前两个约束负责计算三次项，最后一个约束负责检查公开输出是否与多项式值一致。该拆分方式
+保持了电路的最小性：对于三次多项式，只需要两个乘法中间量即可完成建模。
+
+仿照教材实验 3.1 中对 $x(x-1)(x-2)(x-3)=0$ 的处理思路，我首先不直接处理完整多项式，
+而是将其拍平成若干个只包含一次乘法或一次线性检查的等式。这样做的原因是 R1CS 的每一条
+约束只能表达形如 $a\cdot b=c$ 的关系，而不能直接表达任意复杂多项式。因此，本实验的
+电路化过程可以写成如下形式：
+\[
+\begin{aligned}
+    w_1 &= x\cdot x,\\
+    w_2 &= w_1\cdot x,\\
+    out &= w_2+x+5.
+\end{aligned}
+\]
+其中 $w_1,w_2$ 是证明方在证明生成阶段提供的辅助 witness。验证方不需要知道它们的值，
+只需要确信存在这样一组 witness 能够让所有约束同时成立。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{1.png}
+    \caption{多项式关系的算术电路表示}
+    \label{fig:circuit}
+\end{figure}
+
+图 \ref{fig:circuit} 展示了本实验命题的算术电路。输入 $x$ 被同时送入两个乘法门，先得到
+$w_1=x^2$，再与 $x$ 相乘得到 $w_2=x^3$；随后将 $w_2$、$x$ 和常数 $5$ 相加，得到公开
+输出 $out=35$。该图对应的正是后续 R1CS 中的三条约束。
+
+\section{R1CS 约束构造}
+
+R1CS 的基本形式为
+\[
+    \langle A,z\rangle \cdot \langle B,z\rangle = \langle C,z\rangle ,
+\]
+即每条约束均可理解为一个乘法等式。libsnark 中
+\texttt{r1cs\_constraint<FieldT>(a,b,c)} 对应 $a\cdot b=c$。因此，我在
+\texttt{common.hpp} 中构造了如下三条约束：
+
+\begin{lstlisting}[language=C++,caption={核心 R1CS 约束}]
+pb.add_r1cs_constraint(r1cs_constraint<FieldT>(x, x, w1));
+pb.add_r1cs_constraint(r1cs_constraint<FieldT>(w1, x, w2));
+pb.add_r1cs_constraint(
+    r1cs_constraint<FieldT>(w2 + x + FieldT(5), FieldT::one(), out));
+\end{lstlisting}
+
+第三条约束使用 $1$ 作为乘法右项，将线性关系嵌入 R1CS 的乘法格式中：
+\[
+    (w_2+x+5)\cdot 1=out.
+\]
+当 $x=3$ 时，witness 为 $w_1=9$，$w_2=27$，从而
+\[
+    (27+3+5)\cdot 1=35,
+\]
+所有约束均成立。
+
+\begin{table}[H]
+    \centering
+    \caption{从中间等式到 R1CS 约束的对应关系}
+    \begin{tabular}{llll}
+        \toprule
+        中间等式 & R1CS 左项 $a$ & R1CS 右项 $b$ & R1CS 输出 $c$ \\
+        \midrule
+        $w_1=x\cdot x$ & $x$ & $x$ & $w_1$ \\
+        $w_2=w_1\cdot x$ & $w_1$ & $x$ & $w_2$ \\
+        $out=w_2+x+5$ & $w_2+x+5$ & $1$ & $out$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+由表中可以看到，前两条约束直接对应乘法门，第三条约束虽然本质上是加法关系，但仍然可以
+通过乘以常数 $1$ 转换为 R1CS 标准格式。这与教材示例中将 $x-1=w_1$ 表达为
+$(x-1)\cdot 1=w_1$ 的方式一致。
+
+\begin{algorithm}[H]
+    \caption{将 $x^3+x+5=35$ 转换为 R1CS}
+    \begin{algorithmic}[1]
+        \Require 公开输出 $out=35$，私密输入 $x$
+        \Ensure R1CS 约束系统 $C$
+        \State 分配公开变量 $out$
+        \State 分配私密变量 $x,w_1,w_2$
+        \State 设置 public input 数量为 $1$
+        \State 添加约束 $x\cdot x=w_1$
+        \State 添加约束 $w_1\cdot x=w_2$
+        \State 添加约束 $(w_2+x+5)\cdot 1=out$
+        \State 返回约束系统 $C$
+    \end{algorithmic}
+\end{algorithm}
+
+\section{实验环境配置}
+
+本实验在 Windows 主机的 WSL2 环境中完成，Linux 发行版为 Ubuntu 24.04。由于 libsnark
+依赖 GMP、OpenSSL、Boost 等库，并且需要与编译时的曲线参数保持一致，我将环境配置分为
+系统环境、依赖准备、libsnark 构建和实验程序编译四个部分。
+
+\subsection{系统环境}
+
+实验代码位于 Windows 文件系统中，并通过 WSL 挂载路径访问。实际编译和运行均在 WSL 的
+Linux 环境中完成。表 \ref{tab:env} 总结了本实验的主要环境信息。
+
+\begin{table}[H]
+    \centering
+    \caption{实验环境}
+    \label{tab:env}
+    \begin{tabular}{ll}
+        \toprule
+        项目 & 配置 \\
+        \midrule
+        操作系统 & Ubuntu 24.04 on WSL2 \\
+        编译器 & g++，C++11 标准 \\
+        零知识证明库 & libsnark \\
+        椭圆曲线参数 & ALT\_BN128 \\
+        证明系统接口 & r1cs\_gg\_ppzksnark \\
+        工作目录 & \texttt{/mnt/d/document/CS/Data\_Security/Lab2} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{依赖与 libsnark 构建}
+
+实验使用 libsnark 的源码版本进行构建。由于 libsnark 本身包含 \texttt{libff}、
+\texttt{libfqfft} 等子模块，配置时需要确保子模块完整拉取，并在 CMake 阶段指定与实验代码
+一致的曲线和编译宏。本实验采用如下配置：
+
+\begin{lstlisting}[language={},caption={libsnark 的 CMake 配置参数}]
+cmake -DCURVE=ALT_BN128 \
+      -DWITH_PROCPS=OFF \
+      -DWITH_SUPERCOP=OFF \
+      ..
+\end{lstlisting}
+
+其中 \texttt{CURVE=ALT\_BN128} 指定默认曲线为 ALT\_BN128；
+\texttt{WITH\_PROCPS=OFF} 关闭内存统计相关依赖；\texttt{WITH\_SUPERCOP=OFF} 关闭本实验
+不需要的签名扩展依赖。构建完成后，实验程序链接 \texttt{libsnark.a} 与 \texttt{libff.a}。
+
+\subsection{实验程序编译配置}
+
+实验程序的编译脚本见附录中的 Makefile。为了与 libsnark 的构建参数一致，实验程序使用
+如下关键编译宏：
+
+\begin{lstlisting}[language={},caption={实验程序使用的关键编译宏}]
+-DBINARY_OUTPUT
+-DCURVE_ALT_BN128
+-DMONTGOMERY_OUTPUT
+-DNO_PROCPS
+-DUSE_ASM
+\end{lstlisting}
+
+这些宏需要与 libsnark 构建时的参数保持一致。特别是曲线宏
+\texttt{CURVE\_ALT\_BN128} 决定了有限域类型和群元素序列化方式；若 setup、prove、verify
+三个程序与 libsnark 的构建参数不一致，密钥和 proof 的反序列化或配对验证都可能失败。
+
+\subsection{运行流程}
+
+环境配置完成后，实验按照如下顺序执行：
+\[
+    \texttt{make}
+    \quad\rightarrow\quad
+    \texttt{./mysetup}
+    \quad\rightarrow\quad
+    \texttt{./myprove}
+    \quad\rightarrow\quad
+    \texttt{./myverify}.
+\]
+其中 \texttt{make} 编译三个可执行文件；\texttt{./mysetup} 生成公共参数；
+\texttt{./myprove} 使用私密输入 $x=3$ 生成 proof；\texttt{./myverify} 使用公开输入
+$out=35$ 验证 proof。为了验证约束有效性，我还执行了 \texttt{./myprove 4}，该输入不满足
+方程，因此应当在证明生成阶段失败。
+
+\section{程序实现}
+
+实验代码由四个文件组成，分别对应公共电路定义、公共参数生成、证明生成和证明验证。
+
+\begin{table}[H]
+    \centering
+    \caption{程序文件结构}
+    \begin{tabular}{ll}
+        \toprule
+        文件 & 功能 \\
+        \midrule
+        \texttt{common.hpp} & 定义有限域类型，构造 protoboard 和 R1CS 约束 \\
+        \texttt{mysetup.cpp} & 根据约束系统生成证明密钥 \texttt{pk.raw} 和验证密钥 \texttt{vk.raw} \\
+        \texttt{myprove.cpp} & 读取证明密钥，使用私密 witness 生成 \texttt{proof.raw} \\
+        \texttt{myverify.cpp} & 读取验证密钥和 proof，对公开输入 $out=35$ 进行验证 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{公共电路文件}
+
+\texttt{common.hpp} 是三个阶段共同依赖的文件。由于 setup、prove、verify 必须基于完全一致
+的约束系统，我将 protoboard 的构建逻辑集中在 \texttt{build\_protoboard} 中。该函数在
+证明阶段接收私密输入并填充 witness，在 setup 和 verify 阶段则只构造电路和公开输入。
+
+与教材实验 3.1 中将公共代码放入 \texttt{common.hpp} 的做法一致，本实验也把曲线初始化、
+变量分配、公开输入声明、约束添加和 witness 赋值放在同一个公共函数中。这样可以保证三个
+阶段使用的是同一个算术电路，而不是分别手写三份可能产生差异的约束。
+
+\begin{lstlisting}[language=C++,caption={公共头文件中的类型与参数定义}]
+using namespace libsnark;
+
+typedef libff::Fr<default_r1cs_gg_ppzksnark_pp> FieldT;
+
+const long PUBLIC_OUT = 35;
+
+inline void init_params()
+{
+    default_r1cs_gg_ppzksnark_pp::init_public_params();
+}
+\end{lstlisting}
+
+这里 \texttt{FieldT} 表示 libsnark 默认曲线上的有限域元素。虽然实验中的 $x$ 和 $out$ 都
+写成普通整数，但在 R1CS 内部它们都被解释为有限域元素。由于 $3$、$35$ 远小于该有限域的
+模数，本实验中的整数运算结果与有限域运算结果一致。
+
+\begin{lstlisting}[language=C++,caption={变量分配与公开输入设置}]
+protoboard<FieldT> pb;
+
+pb_variable<FieldT> out;
+pb_variable<FieldT> x;
+pb_variable<FieldT> w1;
+pb_variable<FieldT> w2;
+
+out.allocate(pb, "out");
+x.allocate(pb, "x");
+w1.allocate(pb, "w1");
+w2.allocate(pb, "w2");
+
+pb.set_input_sizes(1);
+pb.val(out) = FieldT(PUBLIC_OUT);
+\end{lstlisting}
+
+变量分配的顺序具有实际含义。libsnark 中先分配并通过
+\texttt{pb.set\_input\_sizes(1)} 声明的第一个变量会被视为公开输入，因此我先分配
+\texttt{out}，再分配私密变量 \texttt{x} 和中间变量 \texttt{w1,w2}。这样在验证阶段，
+\texttt{pb.primary\_input()} 中只包含公开值 $35$。
+
+\begin{lstlisting}[language=C++,caption={protoboard 的 witness 赋值逻辑}]
+if (secret_x != nullptr) {
+    const FieldT x_value = FieldT(*secret_x);
+    pb.val(x) = x_value;
+    pb.val(w1) = x_value * x_value;
+    pb.val(w2) = pb.val(w1) * x_value;
+}
+\end{lstlisting}
+
+这里的 witness 不会写入验证过程。验证者只使用 \texttt{pb.primary\_input()}，也就是公开
+变量 $out$。
+
+\subsection{密钥生成}
+
+\texttt{mysetup.cpp} 首先构造 protoboard，随后从中提取约束系统：
+\[
+    C \leftarrow \texttt{pb.get\_constraint\_system()} .
+\]
+之后调用 \texttt{r1cs\_gg\_ppzksnark\_generator} 生成证明密钥和验证密钥，并分别保存为
+\texttt{pk.raw} 和 \texttt{vk.raw}。本实验电路共有 $3$ 条 R1CS 约束，公开输入数量为
+$1$。
+
+密钥生成阶段对应 zk-SNARK 流程中的 Setup。它只依赖电路结构，不依赖私密输入 $x$。因此，
+该阶段调用 \texttt{build\_protoboard(nullptr)}，只构造变量和约束，不填充 witness。
+
+\begin{lstlisting}[language=C++,caption={Setup 阶段核心代码}]
+protoboard<FieldT> pb = build_protoboard(nullptr);
+const r1cs_constraint_system<FieldT> constraint_system =
+    pb.get_constraint_system();
+
+const r1cs_gg_ppzksnark_keypair<default_r1cs_gg_ppzksnark_pp> keypair =
+    r1cs_gg_ppzksnark_generator<default_r1cs_gg_ppzksnark_pp>(
+        constraint_system);
+
+std::ofstream pk("pk.raw", std::ios_base::out);
+pk << keypair.pk;
+pk.close();
+
+std::ofstream vk("vk.raw", std::ios_base::out);
+vk << keypair.vk;
+vk.close();
+\end{lstlisting}
+
+其中 \texttt{pk.raw} 是证明密钥，证明方在生成 proof 时使用；\texttt{vk.raw} 是验证密钥，
+验证方在检查 proof 时使用。两者共同绑定到同一个 R1CS 约束系统。
+
+\begin{algorithm}[H]
+    \caption{Setup 阶段}
+    \begin{algorithmic}[1]
+        \Require R1CS 约束系统 $C$
+        \Ensure 证明密钥 $pk$，验证密钥 $vk$
+        \State 调用 \texttt{build\_protoboard(nullptr)} 构造电路
+        \State 从 protoboard 中提取约束系统 $C$
+        \State 调用 generator 生成 $(pk,vk)$
+        \State 将 $pk$ 写入 \texttt{pk.raw}
+        \State 将 $vk$ 写入 \texttt{vk.raw}
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{证明生成}
+
+\texttt{myprove.cpp} 读取 \texttt{pk.raw}，并使用默认私密输入 $x=3$ 构造 witness。在
+生成 proof 之前，程序调用 \texttt{pb.is\_satisfied()} 检查 witness 是否满足全部约束。
+只有约束成立时，程序才调用 prover 生成证明。这个检查使错误输入在本地证明阶段就被拦截。
+
+证明生成阶段对应 Prove。与 setup 不同，该阶段需要私密 witness，因此调用
+\texttt{build\_protoboard(\&secret\_x)}。程序默认令 \texttt{secret\_x=3}，同时也支持从
+命令行传入其他值以完成反例测试。
+
+\begin{lstlisting}[language=C++,caption={Prove 阶段核心代码}]
+long secret_x = 3;
+if (argc > 1) {
+    secret_x = std::stol(argv[1]);
+}
+
+protoboard<FieldT> pb = build_protoboard(&secret_x);
+if (!pb.is_satisfied()) {
+    std::cerr << "Witness does not satisfy x^3 + x + 5 = "
+              << PUBLIC_OUT << ". x = " << secret_x << std::endl;
+    return 1;
+}
+
+const r1cs_gg_ppzksnark_proof<default_r1cs_gg_ppzksnark_pp> proof =
+    r1cs_gg_ppzksnark_prover<default_r1cs_gg_ppzksnark_pp>(
+        pk, pb.primary_input(), pb.auxiliary_input());
+\end{lstlisting}
+
+在该阶段，\texttt{pb.primary\_input()} 提供公开输入 $out=35$，
+\texttt{pb.auxiliary\_input()} 提供私密输入和中间 witness，即 $x,w_1,w_2$。proof 的生成
+依赖这两部分输入，但生成后的 proof 不直接暴露 auxiliary input 的内容。
+
+\begin{algorithm}[H]
+    \caption{Prove 阶段}
+    \begin{algorithmic}[1]
+        \Require 证明密钥 $pk$，公开输入 $out=35$，私密输入 $x=3$
+        \Ensure 零知识证明 $\pi$
+        \State 读取 \texttt{pk.raw}
+        \State 根据 $x$ 计算 $w_1=x^2,w_2=x^3$
+        \State 检查 protoboard 是否满足全部 R1CS 约束
+        \If{约束不满足}
+            \State 终止证明生成
+        \EndIf
+        \State 调用 prover 生成 proof $\pi$
+        \State 将 $\pi$ 写入 \texttt{proof.raw}
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{证明验证}
+
+\texttt{myverify.cpp} 读取 \texttt{vk.raw} 和 \texttt{proof.raw}，重新构造同一个
+protoboard，并取公开输入 $out=35$。随后调用
+\texttt{r1cs\_gg\_ppzksnark\_verifier\_strong\_IC} 完成验证。验证成功时输出
+\texttt{Verification result: 1}，失败时输出 \texttt{0}。
+
+验证阶段对应 Verify。该阶段不需要私密输入，因此仍然调用
+\texttt{build\_protoboard(nullptr)}。验证方只读取公开输入并检查 proof 与验证密钥是否匹配。
+
+\begin{lstlisting}[language=C++,caption={Verify 阶段核心代码}]
+protoboard<FieldT> pb = build_protoboard(nullptr);
+
+const bool verified =
+    r1cs_gg_ppzksnark_verifier_strong_IC<default_r1cs_gg_ppzksnark_pp>(
+        vk, pb.primary_input(), proof);
+
+std::cout << "Public out = " << PUBLIC_OUT << std::endl;
+std::cout << "Verification result: " << (verified ? 1 : 0) << std::endl;
+\end{lstlisting}
+
+这里的 \texttt{strong\_IC} 表示验证时会严格检查公开输入数量是否与验证密钥中的输入承诺
+一致。本实验的公开输入数量为 $1$，即 $out$。若验证方使用的公开输入数量或电路结构与
+setup 阶段不同，验证将无法通过。
+
+\begin{algorithm}[H]
+    \caption{Verify 阶段}
+    \begin{algorithmic}[1]
+        \Require 验证密钥 $vk$，公开输入 $out=35$，证明 $\pi$
+        \Ensure 验证结果 $0/1$
+        \State 读取 \texttt{vk.raw}
+        \State 读取 \texttt{proof.raw}
+        \State 重新构造相同的 protoboard
+        \State 提取公开输入 $out$
+        \State 调用 verifier 检查 $\pi$
+        \State 输出验证结果
+    \end{algorithmic}
+\end{algorithm}
+
+\section{实验结果}
+
+实验在 WSL Ubuntu 24.04 环境下完成。libsnark 采用 ALT\_BN128 曲线，程序编译后依次执行
+setup、prove 和 verify。完整流程生成了三个核心文件：\texttt{pk.raw}、\texttt{vk.raw}
+和 \texttt{proof.raw}。
+
+\begin{table}[H]
+    \centering
+    \caption{实验输出文件}
+    \begin{tabular}{lll}
+        \toprule
+        文件 & 作用 & 实验观察 \\
+        \midrule
+        \texttt{pk.raw} & 证明密钥 & 供证明方生成 proof 使用 \\
+        \texttt{vk.raw} & 验证密钥 & 供验证方验证 proof 使用 \\
+        \texttt{proof.raw} & 零知识证明 & 由 $x=3$ 对应 witness 生成 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{2.png}
+    \caption{编译与公共参数生成结果}
+    \label{fig:setup}
+\end{figure}
+
+图 \ref{fig:setup} 给出了编译与 Setup 阶段的运行结果。程序首先完成三个目标文件
+\texttt{mysetup}、\texttt{myprove}、\texttt{myverify} 的编译，随后运行 \texttt{./mysetup}。
+输出中显示约束数量为 $3$，公开输入数量为 $1$，与前文 R1CS 建模完全一致。该阶段最终生成
+\texttt{pk.raw} 和 \texttt{vk.raw}，分别作为证明密钥和验证密钥。
+
+\begin{lstlisting}[language={},caption={Setup 阶段关键输出}]
+Number of R1CS constraints: 3
+Number of public inputs: 1
+Setup finished. Wrote pk.raw and vk.raw.
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{3.png}
+    \caption{证明生成结果}
+    \label{fig:prove}
+\end{figure}
+
+图 \ref{fig:prove} 展示了 \texttt{./myprove} 的运行结果。证明方使用私密输入 $x=3$，
+并由程序自动计算 $w_1=9,w_2=27$。由于 witness 满足
+$x^3+x+5=35$，程序成功调用 prover 并写出 \texttt{proof.raw}。
+
+\begin{lstlisting}[language={},caption={Prove 阶段关键输出}]
+Proof generated for public out = 35 and private x = 3.
+Wrote proof.raw.
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{4.png}
+    \caption{证明验证结果}
+    \label{fig:verify}
+\end{figure}
+
+图 \ref{fig:verify} 展示了 \texttt{./myverify} 的运行结果。验证方只使用公开输入
+$out=35$、验证密钥 \texttt{vk.raw} 和证明文件 \texttt{proof.raw}。输出
+\texttt{Verification result: 1} 表明 proof 与公开输入、验证密钥匹配，因此证明通过。
+
+
+
+关键验证输出为：
+\begin{lstlisting}[language={},caption={正确 witness 的验证结果}]
+Public out = 35
+Verification result: 1
+\end{lstlisting}
+
+为了检验约束系统是否真正限制了 witness，我使用不满足方程的 $x=4$ 进行反例测试。此时
+$4^3+4+5=73\ne 35$。图 \ref{fig:false-witness} 表明，程序在证明生成阶段即拒绝该输入，
+不会生成可通过验证的 proof。关键输出为：
+\begin{lstlisting}[language={},caption={错误 witness 的拒绝结果}]
+Witness does not satisfy x^3 + x + 5 = 35. x = 4
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{5.png}
+    \caption{错误 witness 的证明生成失败结果}
+    \label{fig:false-witness}
+\end{figure}
+
+该结果说明，证明不是对任意输入都可生成，而是严格依赖满足约束系统的 witness。
+
+\section{分析与讨论}
+
+\subsection{正确性分析}
+
+本实验的正确性来自 R1CS 约束与原命题之间的一致性。若 witness 满足三条约束，则有
+$w_1=x^2$，$w_2=x^3$，且 $w_2+x+5=out$，因此必然推出 $x^3+x+5=out$。反过来，若
+$x$ 是该方程的解，只需令 $w_1=x^2$、$w_2=x^3$，即可满足全部约束。因此该 R1CS 与原始
+多项式命题等价。
+
+在本实验中，$x=3$ 时所有约束成立，证明生成成功并通过验证；$x=4$ 时第三条约束不成立，
+证明生成阶段失败。这一正反两组结果共同验证了电路建模的正确性。
+
+\subsection{零知识性理解}
+
+验证阶段只接收公开输入 $out=35$ 和证明文件 \texttt{proof.raw}，没有读取 $x$、$w_1$ 或
+$w_2$。因此，验证方能够确认证明方知道某个满足条件的 witness，但不能从验证接口中直接
+获得该 witness 的数值。这体现了零知识证明中“证明知道”与“泄露秘密”之间的分离。
+
+\subsection{实现细节分析}
+
+实验中我将 \texttt{init\_params()} 放在密钥和 proof 反序列化之前。这一点很重要，因为
+libsnark 在读取曲线群元素之前必须先完成曲线公共参数初始化。若初始化晚于反序列化，程序
+可能仍能读入文件，但验证阶段的配对检查会失败。修正后，验证结果稳定为 $1$。
+
+此外，\texttt{common.hpp} 统一构造约束系统，避免 setup、prove、verify 三个阶段出现
+电路不一致。zk-SNARK 的密钥和 proof 都绑定到同一约束系统，任何阶段的电路结构差异都会
+导致验证失败。
+
+\section{实验结论}
+
+本实验完成了从多项式命题 $x^3+x+5=35$ 到 R1CS 电路，再到 libsnark 证明生成与验证的
+完整实现。实验结果表明，证明方能够在不公开 $x$ 的情况下证明自己知道有效解；验证方仅凭
+公开输入和 proof 即可确认命题成立。通过反例测试可以看到，不满足方程的 witness 无法生成
+有效证明。由此，我对 zk-SNARK 中算术电路建模、R1CS 约束表达、可信设置、证明生成和验证
+之间的关系有了更完整的理解。
+\newpage
+\appendix
+\section{关键源码汇总}
+
+
+
+\subsection{\texttt{common.hpp}}
+
+\begin{lstlisting}[language=C++,caption={公共电路与 R1CS 约束构造代码}]
+#ifndef LAB2_COMMON_HPP
+#define LAB2_COMMON_HPP
+
+#include <cstdint>
+
+#include <libff/common/default_types/ec_pp.hpp>
+#include <libsnark/common/default_types/r1cs_gg_ppzksnark_pp.hpp>
+#include <libsnark/gadgetlib1/pb_variable.hpp>
+#include <libsnark/relations/constraint_satisfaction_problems/r1cs/r1cs.hpp>
+#include <libsnark/zk_proof_systems/ppzksnark/r1cs_gg_ppzksnark/r1cs_gg_ppzksnark.hpp>
+
+using namespace libsnark;
+
+typedef libff::Fr<default_r1cs_gg_ppzksnark_pp> FieldT;
+
+const long PUBLIC_OUT = 35;
+
+inline void init_params()
+{
+    default_r1cs_gg_ppzksnark_pp::init_public_params();
+}
+
+inline protoboard<FieldT> build_protoboard(const long *secret_x)
+{
+    init_params();
+
+    protoboard<FieldT> pb;
+
+    pb_variable<FieldT> out;
+    pb_variable<FieldT> x;
+    pb_variable<FieldT> w1;
+    pb_variable<FieldT> w2;
+
+    out.allocate(pb, "out");
+    x.allocate(pb, "x");
+    w1.allocate(pb, "w1");
+    w2.allocate(pb, "w2");
+
+    pb.set_input_sizes(1);
+    pb.val(out) = FieldT(PUBLIC_OUT);
+
+    pb.add_r1cs_constraint(r1cs_constraint<FieldT>(x, x, w1));
+    pb.add_r1cs_constraint(r1cs_constraint<FieldT>(w1, x, w2));
+    pb.add_r1cs_constraint(
+        r1cs_constraint<FieldT>(w2 + x + FieldT(5), FieldT::one(), out));
+
+    if (secret_x != nullptr) {
+        const FieldT x_value = FieldT(*secret_x);
+        pb.val(x) = x_value;
+        pb.val(w1) = x_value * x_value;
+        pb.val(w2) = pb.val(w1) * x_value;
+    }
+
+    return pb;
+}
+
+#endif
+\end{lstlisting}
+
+\subsection{\texttt{mysetup.cpp}}
+
+\begin{lstlisting}[language=C++,caption={公共参数生成代码}]
+#include <fstream>
+#include <iostream>
+
+#include "common.hpp"
+
+int main()
+{
+    protoboard<FieldT> pb = build_protoboard(nullptr);
+    const r1cs_constraint_system<FieldT> constraint_system =
+        pb.get_constraint_system();
+
+    std::cout << "Number of R1CS constraints: "
+              << constraint_system.num_constraints() << std::endl;
+    std::cout << "Number of public inputs: " << pb.primary_input().size()
+              << std::endl;
+
+    const r1cs_gg_ppzksnark_keypair<default_r1cs_gg_ppzksnark_pp> keypair =
+        r1cs_gg_ppzksnark_generator<default_r1cs_gg_ppzksnark_pp>(
+            constraint_system);
+
+    std::ofstream pk("pk.raw", std::ios_base::out);
+    pk << keypair.pk;
+    pk.close();
+
+    std::ofstream vk("vk.raw", std::ios_base::out);
+    vk << keypair.vk;
+    vk.close();
+
+    std::cout << "Setup finished. Wrote pk.raw and vk.raw." << std::endl;
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{\texttt{myprove.cpp}}
+
+\begin{lstlisting}[language=C++,caption={证明生成代码}]
+#include <fstream>
+#include <iostream>
+
+#include "common.hpp"
+
+int main(int argc, char **argv)
+{
+    init_params();
+
+    long secret_x = 3;
+    if (argc > 1) {
+        secret_x = std::stol(argv[1]);
+    }
+
+    r1cs_gg_ppzksnark_proving_key<default_r1cs_gg_ppzksnark_pp> pk;
+    std::ifstream pk_file("pk.raw", std::ios_base::in);
+    if (!pk_file) {
+        std::cerr << "Cannot open pk.raw. Please run ./mysetup first."
+                  << std::endl;
+        return 1;
+    }
+    pk_file >> pk;
+    pk_file.close();
+
+    protoboard<FieldT> pb = build_protoboard(&secret_x);
+    if (!pb.is_satisfied()) {
+        std::cerr << "Witness does not satisfy x^3 + x + 5 = " << PUBLIC_OUT
+                  << ". x = " << secret_x << std::endl;
+        return 1;
+    }
+
+    const r1cs_gg_ppzksnark_proof<default_r1cs_gg_ppzksnark_pp> proof =
+        r1cs_gg_ppzksnark_prover<default_r1cs_gg_ppzksnark_pp>(
+            pk, pb.primary_input(), pb.auxiliary_input());
+
+    std::ofstream proof_file("proof.raw", std::ios_base::out);
+    proof_file << proof;
+    proof_file.close();
+
+    std::cout << "Proof generated for public out = " << PUBLIC_OUT
+              << " and private x = " << secret_x << "." << std::endl;
+    std::cout << "Wrote proof.raw." << std::endl;
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{\texttt{myverify.cpp}}
+
+\begin{lstlisting}[language=C++,caption={证明验证代码}]
+#include <fstream>
+#include <iostream>
+
+#include "common.hpp"
+
+int main()
+{
+    init_params();
+
+    r1cs_gg_ppzksnark_verification_key<default_r1cs_gg_ppzksnark_pp> vk;
+    std::ifstream vk_file("vk.raw", std::ios_base::in);
+    if (!vk_file) {
+        std::cerr << "Cannot open vk.raw. Please run ./mysetup first."
+                  << std::endl;
+        return 1;
+    }
+    vk_file >> vk;
+    vk_file.close();
+
+    r1cs_gg_ppzksnark_proof<default_r1cs_gg_ppzksnark_pp> proof;
+    std::ifstream proof_file("proof.raw", std::ios_base::in);
+    if (!proof_file) {
+        std::cerr << "Cannot open proof.raw. Please run ./myprove first."
+                  << std::endl;
+        return 1;
+    }
+    proof_file >> proof;
+    proof_file.close();
+
+    protoboard<FieldT> pb = build_protoboard(nullptr);
+
+    const bool verified =
+        r1cs_gg_ppzksnark_verifier_strong_IC<default_r1cs_gg_ppzksnark_pp>(
+            vk, pb.primary_input(), proof);
+
+    std::cout << "Public out = " << PUBLIC_OUT << std::endl;
+    std::cout << "Verification result: " << (verified ? 1 : 0) << std::endl;
+    return verified ? 0 : 1;
+}
+\end{lstlisting}
+\newpage
+\subsection{\texttt{Makefile}}
+
+\begin{lstlisting}[language={},caption={编译脚本}]
+CXX ?= g++
+LIBSNARK_ROOT ?= /home/linux/libsnark
+SYSROOT ?= /home/linux/.local/lab2-sysroot
+
+CXXFLAGS += -std=c++11 -O2 -Wall
+CXXFLAGS += -DBINARY_OUTPUT -DCURVE_ALT_BN128 -DMONTGOMERY_OUTPUT -DNO_PROCPS -DUSE_ASM
+CXXFLAGS += -I$(LIBSNARK_ROOT)
+CXXFLAGS += -I$(LIBSNARK_ROOT)/depends/libff
+CXXFLAGS += -I$(LIBSNARK_ROOT)/depends/libfqfft
+CXXFLAGS += -I$(SYSROOT)/usr/include
+CXXFLAGS += -I$(SYSROOT)/usr/include/x86_64-linux-gnu
+
+LDFLAGS += -L$(LIBSNARK_ROOT)/build/libsnark
+LDFLAGS += -L$(LIBSNARK_ROOT)/build/depends/libff/libff
+LDFLAGS += -L$(SYSROOT)/usr/lib/x86_64-linux-gnu
+LDLIBS += -lsnark -lff -lgmpxx -lgmp -lcrypto -lboost_program_options -lpthread
+
+TARGETS = mysetup myprove myverify
+
+.PHONY: all run clean
+
+all: $(TARGETS)
+
+mysetup: mysetup.cpp common.hpp
+	$(CXX) $(CXXFLAGS) -o $@ mysetup.cpp $(LDFLAGS) $(LDLIBS)
+
+myprove: myprove.cpp common.hpp
+	$(CXX) $(CXXFLAGS) -o $@ myprove.cpp $(LDFLAGS) $(LDLIBS)
+
+myverify: myverify.cpp common.hpp
+	$(CXX) $(CXXFLAGS) -o $@ myverify.cpp $(LDFLAGS) $(LDLIBS)
+
+run: all
+	./mysetup
+	./myprove
+	./myverify
+
+clean:
+	rm -f $(TARGETS) pk.raw vk.raw proof.raw
+\end{lstlisting}
+
+
+
+
+\end{document}

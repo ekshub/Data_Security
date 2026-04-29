@@ -80,6 +80,10 @@ captionpos=b
     \end{center}
 \end{titlepage}
 
+\begin{abstract}
+本次实验探讨了半同态加密技术在隐私保护中的应用，主要围绕 Paillier 算法展开。首先，我们验证了 Paillier 算法的加法同态和标量乘法性质；随后，自行实现了算法的核心逻辑并构造了基于 Paillier 的隐私信息获取（PIR）协议，使得客户端能在不向服务器泄露查询位置的前提下获取指定消息。进一步地，本实验实现了基于 AES-GCM 的密文存取扩展应用，达成了服务器端数据的机密存储与客户端的密文获取与解密，并对方案的正确性、安全性和不同数据规模下的性能表现进行了验证与分析。本实验的完整代码及相关资料已开源于 GitHub 仓库：\texttt{https://github.com/ekshub/Data\_Security/tree/main/Lab1}。
+\end{abstract}
+
 \renewcommand{\thefigure}{\thesection{}.\arabic{figure}}
 
 \clearpage
@@ -94,14 +98,6 @@ captionpos=b
   \item 基于 Paillier 算法实现隐私信息获取：客户端需要从服务器给定的 $m$ 个消息中获取其中一个，同时不得向服务器泄露自己获取的是哪个消息，并且客户端能够完成获取消息的解密。
   \item 扩展实验：客户端保存对称密钥 $k$，服务器端存储 $m$ 个由对称密钥 $k$ 加密得到的密文，客户端通过隐私信息获取方法得到指定密文后，能够解密得到对应的明文。
 \end{enumerate}
-
-\section{GitHub 仓库}
-
-本次实验的有关代码、截图和实验报告均整理在同一实验目录中。核心内容包括 Paillier 同态性质验证、基于 Paillier 的隐私信息获取、AES-GCM 密文存储扩展实验以及进阶正确性和性能测试。若需要提交到远程仓库，可将本实验目录整体上传至 GitHub，并在此处填写仓库链接：
-
-\begin{center}
-  \textbf{GitHub 仓库链接：请填写}
-\end{center}
 
 \section{实验方法概述}
 
@@ -133,7 +129,7 @@ captionpos=b
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth,trim=0 0 0 80bp,clip]{figures/p1.png}
+  \includegraphics[width=0.92\textwidth,trim=0 0 0 80bp,clip]{p1.png}
   \caption{同态加密原理}
 \end{figure}
 
@@ -180,7 +176,7 @@ Paillier 算法是一种典型的加法同态公钥加密算法，其安全性�
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/p2.png}
+  \includegraphics[width=0.92\textwidth]{p2.png}
   \caption{Python 环境与依赖库安装检查}
 \end{figure}
 
@@ -264,7 +260,7 @@ True
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/p3.png}
+  \includegraphics[width=0.92\textwidth]{p3.png}
   \caption{phe 库同态性质验证}
 \end{figure}
 
@@ -426,7 +422,7 @@ print(result == message_list[pos])
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/p4.png}
+  \includegraphics[width=0.92\textwidth]{p4.png}
   \caption{隐私信息获取结果}
 \end{figure}
 
@@ -557,7 +553,7 @@ PIR 返回的加密分块数量: 1
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/p5.png}
+  \includegraphics[width=0.92\textwidth]{p5.png}
   \caption{AES 扩展 PIR 结果}
 \end{figure}
 
@@ -648,7 +644,7 @@ AES-GCM tamper detected: True
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/p6.png}
+  \includegraphics[width=0.92\textwidth]{p6.png}
   \caption{进阶实验与性能测试}
 \end{figure}
 
