@@ -1,4 +1,4 @@
-\documentclass[a4paper]{article}
+﻿\documentclass[a4paper]{article}
 
 \input{style/ch_xelatex.tex}
 \input{style/scala.tex}
@@ -158,14 +158,14 @@ rulesepcolor= \color{ red!20!green!20!blue!20}
 \clearpage
 
 \begin{abstract}
-本实验围绕教材 6.3.3 节中的频率隐藏顺序保持加密方案展开，完成了 FH-OPE 的可运行复现与重复值压力测试。传统确定性 OPE 将相同明文映射到相同密文，服务器能够直接统计密文频次，频率泄露较明显。FH-OPE 通过维护客户端编码树，使同一明文在多次插入时获得多个相邻的顺序编码；当某一编码叶达到容量上限时，客户端触发叶节点分裂并向服务器下发旧密文的重编码更新，从而在保持顺序查询能力的同时削弱等值频率泄露。
+我们围绕教材 6.3.3 节中的频率隐藏顺序保持加密方案展开实现，完成了 FH-OPE 的可运行复现与重复值压力测试。传统确定性 OPE 会将相同明文映射到相同密文，服务器能够直接统计密文频次，频率泄露较明显。FH-OPE 通过维护客户端编码树，使同一明文在多次插入时获得多个相邻的顺序编码；当某一编码叶达到容量上限时，客户端触发叶节点分裂并向服务器下发旧密文的重编码更新，从而在保持顺序查询能力的同时削弱等值频率泄露。
 
-实验实现了客户端编码树、服务器密文表、插入事件日志、等值 token、范围 token、重编码同步与解密校验。进一步地，本文增加了容量敏感性探索实验，比较叶容量为 2、3、4、6 时重复插入 24 次相同数值所产生的分裂次数、更新开销与等值 token 宽度。实验结果表明，叶容量越小，重复值越快触发分裂，频率隐藏粒度更细，但服务器端旧密文更新次数显著增加；叶容量越大，更新成本下降，等值 token 数量也更少。该现象揭示了 FH-OPE 在频率隐藏强度、查询 token 宽度和动态更新成本之间的工程权衡。
+我们实现了客户端编码树、服务器密文表、插入事件日志、等值 token、范围 token、重编码同步与解密校验，并进一步加入容量敏感性探索实验、确定性 OPE 对照实验和多热点值实验。实验中，我们用峰值保留比例衡量频率泄露削弱效果，用更新放大系数衡量动态维护代价。结果表明，叶容量越小，重复值越快触发分裂，频率隐藏粒度更细，但服务器端旧密文更新次数显著增加；叶容量越大，更新成本下降，等值 token 数量也更少。该现象揭示了 FH-OPE 在频率隐藏强度、查询 token 宽度和动态更新成本之间的工程权衡。我们的完整代码及相关资料已开源于 GitHub 仓库：\texttt{https://github.com/ekshub/Data\_Security/tree/main/Lab4}
 \end{abstract}
 
 \section{实验要求}
 
-本次实验要求参照教材 6.3.3 节的 FH-OPE 思想，完成频率隐藏 OPE 方案的复现，并在客户端程序中构造不断插入相同数值多次的测试，观察编码树分裂和编码更新过程。结合实验任务，本实现覆盖如下内容：
+我们参照教材 6.3.3 节的 FH-OPE 思想，复现频率隐藏 OPE 方案，并在客户端程序中构造连续多次插入相同数值的测试，用来观察编码树分裂和编码更新过程。结合实验任务，我们的实现覆盖如下内容：
 
 \begin{enumerate}[itemsep=0.2em]
   \item 实现客户端维护的顺序编码树，支持明文插入、重复值分散编码、叶节点容量控制和编码树快照输出。
@@ -197,11 +197,11 @@ FH-OPE 的目标是在保留顺序查询能力的前提下削弱第二类泄露�
   \label{fig:fhope-principle}
 \end{figure}
 
-读图时可以把左、右两部分分别理解为“同一批重复明文在两种编码策略下的落点”。在确定性 OPE 中，多个相同明文会沿箭头汇聚到同一个密文位置，因此服务器只需统计该位置出现多少次，就能得到该值的大致频率。FH-OPE 的右半部分则把同一明文对应到一段相邻密文位置：这些位置仍然保持全局顺序，因此范围查询能力没有被破坏；同时，重复记录不再压缩到单个密文点，服务器看到的是一个局部分散的编码簇。该图强调的核心是频率信号的分散化，即把“单点频率”转化为“相邻区间中的分散频率”。
+我们将图中的左、右两部分分别对应为“同一批重复明文在两种编码策略下的落点”。在确定性 OPE 中，多个相同明文会沿箭头汇聚到同一个密文位置，因此服务器只需统计该位置出现多少次，就能得到该值的大致频率。FH-OPE 的右半部分则把同一明文对应到一段相邻密文位置：这些位置仍然保持全局顺序，因此范围查询能力没有被破坏；同时，重复记录不再压缩到单个密文点，服务器看到的是一个局部分散的编码簇。该图强调的核心是频率信号的分散化，即把“单点频率”转化为“相邻区间中的分散频率”。
 
 \subsection{FH-OPE 编码树思想}
 
-本实验采用可分裂叶节点的编码树复现 FH-OPE。客户端保存完整树结构，每个叶节点包含四类信息：
+我们采用可分裂叶节点的编码树复现 FH-OPE。客户端保存完整树结构，每个叶节点包含四类信息：
 \[
     leaf=(value,\ label,\ capacity,\ serials).
 \]
@@ -257,7 +257,7 @@ FH-OPE 的查询 token 由客户端生成。范围查询 $[a,b]$ 先在客户端
 \]
 服务器返回这些标签对应的候选记录。随着重复值插入次数增加，同值叶数量增长，等值 token 宽度也随之增加。
 
-需要注意的是，范围查询和等值查询泄露的信息不同。范围 token 暴露的是一个有序区间，服务器可以知道哪些密文标签落在该区间内；等值 token 暴露的是某个明文当前对应的若干相邻叶标签。FH-OPE 的安全收益主要体现在等值频率层面：服务器看到多个标签，高频记录被分散到相邻编码中。其代价也体现在这里，等值查询需要发送多个标签，并且同值叶越多，token 越宽。
+我们在实现和分析中区分了范围查询与等值查询的泄露差异。范围 token 暴露的是一个有序区间，服务器可以知道哪些密文标签落在该区间内；等值 token 暴露的是某个明文当前对应的若干相邻叶标签。FH-OPE 的安全收益主要体现在等值频率层面：服务器看到多个标签，高频记录被分散到相邻编码中。其代价也体现在这里，等值查询需要发送多个标签，并且同值叶越多，token 越宽。
 
 \section{实验环境}
 
@@ -280,6 +280,7 @@ D:\document\CS\Data_Security\Lab4
     \texttt{fhope.py} & 实现 FH-OPE 客户端编码树、插入事件、叶节点分裂、标签刷新、更新令牌、服务器密文表、范围查询和等值查询。\\
     \texttt{client.py} & 主实验脚本，插入初始不同值后连续插入 12 次相同明文 \texttt{42}，打印编码树分裂、标签更新、查询 token 和解密结果。\\
     \texttt{explore\_capacity.py} & 创新探索脚本，比较不同叶容量下重复插入同值产生的分裂次数、旧密文更新次数和等值 token 最大宽度。\\
+    \texttt{compare\_and\_failure.py} & 对比确定性 OPE 与 FH-OPE 的频率泄露，统计多热点值场景下的峰值保留比例和更新开销，并构造跳过服务器同步更新的错误实验。\\
     \texttt{README.md} & 实验运行说明和设计摘要。\\
     \bottomrule
   \end{tabularx}
@@ -310,7 +311,7 @@ class InsertEvent:
 
 密文采用 \texttt{(label, serial)} 二元组。服务器比较密文时主要依据 \texttt{label}，客户端解密时同时检查 \texttt{label} 和 \texttt{serial} 是否落在同一叶中。
 
-代码清单中的 \texttt{EncodingLeaf} 是编码树的最小存储单元。\texttt{value} 只保存在客户端，用于决定插入、查询和解密；\texttt{label} 是暴露给服务器的有序编码；\texttt{slots} 保存插入序号，用于区分同一标签下的不同记录。单独使用 \texttt{label} 会让同一叶内的记录不可区分，因此本实验额外引入 \texttt{serial}。 \texttt{InsertEvent} 则相当于一次插入操作的日志，其中 \texttt{changed\_labels} 保存所有需要服务器同步刷新的旧记录。这个事件对象使客户端可以把“本地树变化”和“远端密文更新”清晰地连接起来。
+代码清单中的 \texttt{EncodingLeaf} 是编码树的最小存储单元。\texttt{value} 只保存在客户端，用于决定插入、查询和解密；\texttt{label} 是暴露给服务器的有序编码；\texttt{slots} 保存插入序号，用于区分同一标签下的不同记录。单独使用 \texttt{label} 会让同一叶内的记录不可区分，因此我们额外引入 \texttt{serial}。 \texttt{InsertEvent} 则相当于一次插入操作的日志，其中 \texttt{changed\_labels} 保存所有需要服务器同步刷新的旧记录。这个事件对象使我们能够把“本地树变化”和“远端密文更新”清晰地连接起来。
 
 \subsection{插入算法}
 
@@ -344,7 +345,7 @@ class InsertEvent:
   \end{algorithmic}
 \end{algorithm}
 
-算法 1 的关键在于第 7 行记录旧标签和第 14 行生成更新列表。若只完成分裂和重标号，而不保存旧标签，客户端无法告诉服务器哪些旧密文需要修改；若不生成更新列表，服务器保存的旧密文会停留在旧标签空间中。本实验的实现将“是否需要分裂”和“是否需要重编码”分开记录：插入新明文可能只触发重标号，例如在中间位置插入一个新叶；重复插入同一明文且同值叶均满时，才会触发分裂。这样的事件划分让实验输出能够直接显示每一步变化。
+算法 1 的关键在于第 7 行记录旧标签和第 14 行生成更新列表。若只完成分裂和重标号，而不保存旧标签，客户端无法告诉服务器哪些旧密文需要修改；若不生成更新列表，服务器保存的旧密文会停留在旧标签空间中。我们的实现将“是否需要分裂”和“是否需要重编码”分开记录：插入新明文可能只触发重标号，例如在中间位置插入一个新叶；重复插入同一明文且同值叶均满时，才会触发分裂。这样的事件划分让输出能够直接反映每一步状态变化。
 
 \subsection{服务器同步机制}
 
@@ -371,11 +372,78 @@ def apply_updates(self, updates):
 
 代码清单中的 \texttt{apply\_updates} 体现了服务器端的最小可信逻辑。服务器不需要知道明文，也不需要重建编码树；它只按 \texttt{serial} 查找记录，并检查当前标签是否与客户端声明的旧标签一致。这个一致性检查很重要：如果客户端和服务器状态已经错位，强行更新会把密文表推向更混乱的状态。检查通过后，服务器把旧标签替换为新标签，记录序号保持不变。这样既保证了旧记录仍可被后续查询命中，也避免泄露任何明文。
 
+\begin{algorithm}[H]
+  \caption{服务器端旧密文同步更新}
+  \begin{algorithmic}[1]
+    \Require 服务器密文表 $S$，更新列表 $U=\{(serial,old,new)\}$
+    \Ensure 更新后的服务器密文表 $S$
+    \State 将 $U$ 按 $serial$ 建立索引表 $M$
+    \For{服务器中的每条记录 $(row\_id,(label,serial))$}
+      \If{$serial\notin M$}
+        \State 保持该记录不变
+      \Else
+        \State 取出 $M[serial]=(old,new)$
+        \If{$label\ne old$}
+          \State 抛出同步错误，拒绝继续更新
+        \EndIf
+        \State 将该记录密文替换为 $(new,serial)$
+      \EndIf
+    \EndFor
+  \end{algorithmic}
+\end{algorithm}
+
+算法 2 从服务器视角说明了 \texttt{apply\_updates} 的安全边界。服务器只执行客户端给出的标签迁移，不推断明文，也不自行决定树结构；一致性检查则把“静默错误”变成显式异常，便于发现漏更新、重复更新或客户端状态过期等问题。
+
 \subsection{查询实现}
 
 范围查询由客户端生成标签区间，服务器按标签过滤。等值查询由客户端返回所有同值叶标签，服务器按标签集合过滤候选记录。该设计体现了 FH-OPE 的查询代价特征：范围查询 token 仍较短，等值查询 token 会随同值叶数量增长。
 
 在代码层面，\texttt{encode\_range\_token} 遍历客户端叶节点，找出明文落在查询区间内的所有标签，然后取最小标签和最大标签作为服务器筛选边界。由于叶节点按明文顺序排列，该区间在标签空间中保持连续。相对地，\texttt{equal\_tokens} 会返回某个明文对应的所有叶标签，服务器使用集合匹配返回候选记录。两类查询共同验证了 FH-OPE 的基本目标：保留顺序比较能力，同时避免相同明文集中到单一确定性密文。
+
+\begin{algorithm}[H]
+  \caption{FH-OPE 查询 token 生成}
+  \begin{algorithmic}[1]
+    \Require 客户端编码树 $T$，查询类型 $q$
+    \Ensure 可发送给服务器的查询 token
+    \If{$q$ 为范围查询 $[a,b]$}
+      \State 收集所有满足 $a\le leaf.value\le b$ 的叶标签集合 $L$
+      \If{$L$ 为空}
+        \State \Return $(\bot,\bot)$
+      \EndIf
+      \State \Return $(\min L,\max L)$
+    \Else
+      \State 设 $q$ 为等值查询 $x$
+      \State \Return $\{leaf.label\mid leaf.value=x\}$
+    \EndIf
+  \end{algorithmic}
+\end{algorithm}
+
+算法 3 展示了两类 token 的差异。范围查询利用标签连续性，只需要发送左右边界；等值查询为了覆盖同一明文对应的所有编码叶，需要发送标签集合。这也是 FH-OPE 的一个核心权衡：重复值越分散，单个标签频率越低，但等值 token 越宽。
+
+\subsection{复杂度分析}
+
+设服务器记录数为 $N$，客户端编码树叶节点数为 $L$，叶容量为 $B$。为了清晰记录状态迁移，我们采用线性叶表和全树重标号，因此复杂度更接近可复现实验实现，而非最优工程实现。
+
+\begin{table}[H]
+  \centering
+  \caption{FH-OPE 复现实现的主要操作复杂度}
+  \label{tab:complexity}
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    操作 & 时间复杂度 & 说明 \\
+    \midrule
+    查找未满同值叶 & $O(L)$ & 线性扫描所有叶节点 \\
+    同值叶分裂 & $O(B)$ & 移动约半个叶中的 serial \\
+    全树标签刷新 & $O(L)$ & 按叶序重新分配 label \\
+    生成更新列表 & $O(N)$ & 比较所有旧 serial 的标签变化 \\
+    范围 token 生成 & $O(L)$ & 找出区间内叶标签边界 \\
+    等值 token 生成 & $O(L)$ & 找出同一明文对应的所有叶标签 \\
+    服务器范围/等值过滤 & $O(N)$ & 我们在服务器端直接扫描密文表 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+表 \ref{tab:complexity} 可以看出，当前实现的主要开销来自两处：一是客户端重编码时需要比较旧标签并生成更新列表，二是服务器端查询采用全表扫描。真实系统可以把客户端叶节点组织为 B+ 树或平衡树，将查找成本降到对数级；标签分配也可采用稀疏标签、局部重编码或摊还重平衡，避免每次结构变化都触发全树刷新。服务器侧若对 \texttt{label} 建立索引，范围查询和等值候选过滤也可以由线性扫描优化为索引查询。
 
 \section{实验过程}
 
@@ -408,7 +476,7 @@ def apply_updates(self, updates):
 python client.py
 \end{lstlisting}
 
-图~\ref{fig:main-output-start} 展示了主实验开始阶段的输出。可以看到插入 \texttt{42} 后，原本标签为 $300$ 的 \texttt{60} 被更新为标签 $400$，说明新值插入中间位置会触发后继叶的重编码同步。
+图~\ref{fig:main-output-start} 展示了主实验开始阶段的输出。我们在插入 \texttt{42} 后观察到，原本标签为 $300$ 的 \texttt{60} 被更新为标签 $400$，说明新值插入中间位置会触发后继叶的重编码同步。
 
 \begin{figure}[H]
   \centering
@@ -428,7 +496,7 @@ python client.py
   \label{fig:first-split}
 \end{figure}
 
-图~\ref{fig:first-split} 是本实验的核心现象。插入到第 7 步时，原先的 \texttt{42} 叶容量已满，客户端将该叶拆成两个相邻叶。分裂后，一部分旧序号仍留在标签 $300$ 的叶中，另一部分旧序号移动到标签 $400$ 的新叶中；同时，后继的 \texttt{60} 继续后移到标签 $500$。输出中的 \texttt{updated old ciphertext labels} 正是服务器需要执行的旧密文刷新列表。若没有这份列表，服务器仍会认为部分 \texttt{42} 记录位于旧标签 $300$，等值查询和范围查询都会出现偏差。
+图~\ref{fig:first-split} 是我们重点观察的分裂现象。插入到第 7 步时，原先的 \texttt{42} 叶容量已满，客户端将该叶拆成两个相邻叶。分裂后，一部分旧序号仍留在标签 $300$ 的叶中，另一部分旧序号移动到标签 $400$ 的新叶中；同时，后继的 \texttt{60} 继续后移到标签 $500$。输出中的 \texttt{updated old ciphertext labels} 正是服务器需要执行的旧密文刷新列表。若没有这份列表，服务器仍会认为部分 \texttt{42} 记录位于旧标签 $300$，等值查询和范围查询都会出现偏差。
 
 随着 \texttt{42} 继续插入，编码树中出现多个相邻 \texttt{42} 叶节点。主实验结束前，\texttt{42} 分布在 4 个叶节点中，对应标签 \texttt{400,500,600,700}。图~\ref{fig:final-tree} 展示了最终编码树状态，说明服务器看到的重复值不再集中于一个密文标签。
 
@@ -463,7 +531,7 @@ python client.py
 
 \subsection{创新探索：叶容量敏感性实验}
 
-为了进一步分析 FH-OPE 的工程权衡，实验增加 \texttt{explore\_capacity.py}。该脚本固定重复插入 \texttt{42} 共 24 次，分别设置叶容量为 $2,3,4,6$，统计最终叶数量、分裂次数、旧密文更新总数、等值 token 最大宽度和范围查询命中数。
+为了进一步分析 FH-OPE 的工程权衡，我们增加 \texttt{explore\_capacity.py}。该脚本固定重复插入 \texttt{42} 共 24 次，分别设置叶容量为 $2,3,4,6$，统计最终叶数量、分裂次数、旧密文更新总数、等值 token 最大宽度和范围查询命中数。
 
 该探索实验关注的是参数 $B$ 的影响。$B$ 越小，单个叶越快被填满，重复值越容易被拆分到更多叶中；这有利于降低单个标签的频率峰值，但会带来更频繁的分裂和更多旧密文更新。$B$ 越大，叶节点能容纳更多重复记录，更新成本更低，但同值记录在单个标签上的集中程度也更高。通过固定重复次数并改变 $B$，可以把这种权衡量化出来。
 
@@ -491,17 +559,129 @@ capacity repeat leaves splits updates max_equal_labels range_hits
   \label{fig:capacity-output}
 \end{figure}
 
-图~\ref{fig:capacity-output} 中，\texttt{splits} 表示发生叶分裂的次数，\texttt{updates} 表示旧密文标签更新总数，\texttt{max\_equal\_labels} 表示查询 \texttt{42} 时最多需要携带多少个同值标签。可以看到容量为 2 时，\texttt{42} 被拆得最细，最大等值标签数达到 12，但旧密文更新次数也达到 160；容量为 6 时，最大等值标签数只有 4，更新次数降到 58。该结果直接展示了 FH-OPE 中安全粒度与维护代价之间的可调节关系。
+图~\ref{fig:capacity-output} 中，\texttt{splits} 表示发生叶分裂的次数，\texttt{updates} 表示旧密文标签更新总数，\texttt{max\_equal\_labels} 表示查询 \texttt{42} 时最多需要携带多少个同值标签。我们看到容量为 2 时，\texttt{42} 被拆得最细，最大等值标签数达到 12，但旧密文更新次数也达到 160；容量为 6 时，最大等值标签数只有 4，更新次数降到 58。该结果直接展示了 FH-OPE 中安全粒度与维护代价之间的可调节关系。
+
+\subsection{对比实验：确定性 OPE 与 FH-OPE}
+
+为了更直接地观察频率隐藏效果，我们在 \texttt{compare\_and\_failure.py} 中增加确定性 OPE 对照组。该对照组使用同一条插入序列 \texttt{[10,25,60] + [42]*12 + [5,90]}，但将相同明文固定映射到同一个顺序标签，并维护完整服务器密文表。这样可以把传统确定性 OPE 的单点频率泄露与 FH-OPE 的多标签分散效果放在同一组插入与统计流程下比较。
+
+\begin{lstlisting}[language=bash,caption={运行对比与同步失败实验}]
+python compare_and_failure.py
+\end{lstlisting}
+
+其中对比实验输出如下：
+
+\begin{lstlisting}[language=bash,caption={确定性 OPE 与 FH-OPE 对比输出}]
+Deterministic OPE vs FH-OPE leakage comparison
+scheme labels_for_42 max_single_label_freq peak_ratio splits updates update_amp label_set
+deterministic             1                    12       1.00      0       0       0.00 [single]
+fhope                     4                     3       0.25      3      34       2.00 [400, 500, 600, 700]
+\end{lstlisting}
+
+结果显示，在确定性 OPE 中，12 条明文 \texttt{42} 全部落在同一个标签上，服务器从密文表统计出的峰值保留比例为 $12/12=1.00$；在 FH-OPE 中，\texttt{42} 被分散到 $400,500,600,700$ 四个标签上，最大单标签频次降为 3，峰值保留比例降为 $3/12=0.25$。代价是客户端发生 3 次同值叶分裂，并向服务器累计发送 34 条旧密文更新记录，平均每次插入带来 $34/17=2.00$ 条旧密文更新。
+
+\subsection{多热点值实验}
+
+为了验证 FH-OPE 不只适用于单一高频值，我们进一步构造多热点插入序列：
+\[
+    [10,25,60] + [42]^{12} + [25]^8 + [60]^5 + [5,90].
+\]
+该序列同时包含三个重复热点：\texttt{25}、\texttt{42} 和 \texttt{60}。我们分别统计每个热点值的真实频次、确定性 OPE 标签数、FH-OPE 标签数、最大单标签频次、峰值保留比例、同值叶分裂次数和旧密文更新量。
+
+\begin{lstlisting}[language=bash,caption={多热点值实验输出}]
+Multi-hot plaintext comparison
+value true_freq det_labels det_max det_peak fhope_labels fhope_max fhope_peak fhope_splits fhope_updates
+   25         9          1       9     1.00            3         3       0.33            2            16
+   42        12          1      12     1.00            4         3       0.25            3            51
+   60         6          1       6     1.00            2         3       0.50            1            14
+multi_hot_update_amplification 82/30=2.73
+\end{lstlisting}
+
+多热点结果表明，确定性 OPE 对每个热点值都保留 $1.00$ 的频率峰值；FH-OPE 则把 \texttt{25}、\texttt{42}、\texttt{60} 分别分散到 3、4、2 个标签中，峰值保留比例降为 0.33、0.25、0.50。由于多个热点值交替造成树结构移动，整组实验共产生 82 条旧密文更新，更新放大系数为 $82/30=2.73$。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{p9.png}
+  \caption{确定性 OPE 对比、多热点值与同步失败实验输出截图}
+  \label{fig:compare-failure-output}
+\end{figure}
+
+图~\ref{fig:compare-failure-output} 汇总展示了 \texttt{compare\_and\_failure.py} 的完整运行输出，其中前半部分给出单热点与多热点的频率峰值对比，后半部分给出跳过同步更新后的错误现象。
+
+\subsection{同步失败实验}
+
+FH-OPE 的正确性依赖服务器及时应用客户端生成的更新列表。为了验证这一点，我们故意在第一次同值叶分裂时跳过服务器端 \texttt{apply\_updates}，随后继续插入新密文并执行等值查询与解密检查。该测试不是方案的正常用法，而是用于说明同步不变量被破坏时会产生什么后果。
+
+\begin{lstlisting}[language=bash,caption={跳过同步更新后的错误输出}]
+Missing update consistency demo
+skipped split step: 7
+skipped update records: 3
+client equality labels for 42: [300, 400]
+server equality rows after missing update: [3, 4, 5, 6, 7]
+rows left at stale labels: [3, 5, 6]
+rows that fail client decrypt: [5, 6, 3]
+\end{lstlisting}
+
+第 7 步本应把部分旧 \texttt{42} 记录从标签 $300$ 移到 $400$，并把明文 \texttt{60} 从 $400$ 移到 $500$。跳过这 3 条更新后，服务器仍保留过期标签：等值查询 \texttt{42} 时错误地返回了 row3，而 row3 实际对应明文 \texttt{60}；同时 row5、row6 和 row3 的密文已经无法被客户端当前编码树正确解密。这个实验从反面证明，更新列表不是实现细节，而是维持查询正确性的必要协议步骤。
 
 \section{实验结果分析}
 
 \subsection{重复值分散效果}
 
-主实验中，明文 \texttt{42} 被插入 12 次。由于叶容量为 3，单个叶最多承载 3 条记录，重复插入会持续触发同值叶分裂。最终树中出现 4 个相邻 \texttt{42} 叶节点，服务器端等值查询 token 为多个标签。对于服务器而言，记录标签分布在 \texttt{400}、\texttt{500}、\texttt{600}、\texttt{700} 等多个相邻位置，无法通过单个密文标签的重复次数直接得到 \texttt{42} 的真实频次。
+在主实验中，我们将明文 \texttt{42} 插入 12 次。由于叶容量为 3，单个叶最多承载 3 条记录，重复插入会持续触发同值叶分裂。最终树中出现 4 个相邻 \texttt{42} 叶节点，服务器端等值查询 token 为多个标签。对于服务器而言，记录标签分布在 \texttt{400}、\texttt{500}、\texttt{600}、\texttt{700} 等多个相邻位置，无法通过单个密文标签的重复次数直接得到 \texttt{42} 的真实频次。
 
 该结果体现了 FH-OPE 的频率隐藏机制：同一明文对应一个编码区间，重复记录被分摊到该区间中的多个编码叶。服务器仍可观察顺序和相邻关系，但密文频次信号被摊薄。
 
 从攻击者视角看，确定性 OPE 的高频明文会表现为单个高频密文；FH-OPE 中同一高频明文会表现为一组相邻但不同的标签。攻击者仍可推测这些标签之间可能存在关联，但无法直接把某一个标签的频次等同于明文频次。频率隐藏的作用在于降低统计泄露精度，将“精确单点计数”弱化为“相邻区间上的粗粒度观察”。
+
+表 \ref{tab:baseline-compare} 汇总了确定性 OPE 与 FH-OPE 在相同插入序列下的差异。该表中的“最大单标签频次”是频率泄露强度的直观指标；“峰值保留比例”定义为
+\[
+    \frac{max\_bucket}{true\_frequency},
+\]
+表示服务器看到的最大单点频次占真实频次的比例；“更新放大系数”定义为
+\[
+    \frac{updates}{inserts},
+\]
+表示平均每次插入触发多少条旧密文标签更新。
+
+\begin{table}[H]
+  \centering
+  \caption{确定性 OPE 与 FH-OPE 的频率泄露对比}
+  \label{tab:baseline-compare}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    方案 & \texttt{42} 标签数 & 最大单标签频次 & 峰值保留比例 & 分裂次数 & 更新总数 & 更新放大系数 \\
+    \midrule
+    确定性 OPE & 1 & 12 & 1.00 & 0 & 0 & 0.00 \\
+    FH-OPE（$B=3$） & 4 & 3 & 0.25 & 3 & 34 & 2.00 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+我们看到，FH-OPE 把单个标签上的频率峰值从 12 降到 3，峰值保留比例从 1.00 降到 0.25，服务器不再能通过一个密文点直接读出 \texttt{42} 的出现次数。但这种改进不是免费的：客户端需要维护多个同值叶，并在分裂后刷新服务器中的旧密文标签，单热点对比中的更新放大系数达到 2.00。因此，频率隐藏效果、更新成本和等值 token 宽度构成了三者之间的取舍关系。
+
+表 \ref{tab:multi-hot} 汇总了多热点值实验结果。相比只考察单一 \texttt{42}，该实验同时包含 \texttt{25}、\texttt{42} 和 \texttt{60} 三个重复值，更接近多个热门取值共存的数据库分布。
+
+\begin{table}[H]
+  \centering
+  \caption{多热点值下的频率峰值与更新开销}
+  \label{tab:multi-hot}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{rrrrrrrr}
+    \toprule
+    明文值 & 真实频次 & 确定性峰值 & 确定性比例 & FH-OPE 标签数 & FH-OPE 峰值 & FH-OPE 比例 & 更新量 \\
+    \midrule
+    25 & 9 & 9 & 1.00 & 3 & 3 & 0.33 & 16 \\
+    42 & 12 & 12 & 1.00 & 4 & 3 & 0.25 & 51 \\
+    60 & 6 & 6 & 1.00 & 2 & 3 & 0.50 & 14 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+多热点实验中，三个高频值的峰值保留比例均明显下降，说明 FH-OPE 的分散机制可以同时作用于多个重复明文，而不是只对单一热点有效。不过，多热点交替插入也会放大维护成本：30 次插入累计产生 82 条旧密文更新，整体更新放大系数为 2.73。
 
 \subsection{分裂与更新开销}
 
@@ -509,15 +689,15 @@ capacity repeat leaves splits updates max_equal_labels range_hits
 \[
     value=42,\ serial=7:\ label\ 300\rightarrow 400.
 \]
-这说明已有旧密文随编码树结构变化发生迁移。服务器若不应用这些更新，则会保留过期标签，范围查询和等值查询的候选集会出现污染。实验实现中的 \texttt{apply\_updates} 为每个 serial 检查旧标签，保证更新过程具有一致性校验。
+这说明已有旧密文随编码树结构变化发生迁移。服务器若不应用这些更新，则会保留过期标签，范围查询和等值查询的候选集会出现污染。我们在 \texttt{apply\_updates} 中为每个 serial 检查旧标签，保证更新过程具有一致性校验。
 
 在动态数据库中，FH-OPE 的主要代价来自该更新过程。分裂越频繁，需要修改的旧密文越多。容量敏感性实验对这一点给出了定量观察。
 
-这也解释了为什么动态 OPE 类方案通常需要客户端参与更新。服务器只保存密文表，不知道某个旧标签为什么应该移动到新标签；客户端掌握编码树结构，因此只有客户端能判断哪些 serial 迁移到了新叶。实验中的更新列表把这种客户端知识转化为服务器可执行的简单操作。该设计降低了服务器逻辑复杂度，但要求系统能够支持批量密文更新。
+这也解释了为什么动态 OPE 类方案通常需要客户端参与更新。服务器只保存密文表，不知道某个旧标签为什么应该移动到新标签；客户端掌握编码树结构，因此只有客户端能判断哪些 serial 迁移到了新叶。我们用更新列表把这种客户端知识转化为服务器可执行的简单操作。该设计降低了服务器逻辑复杂度，但要求系统能够支持批量密文更新。
 
 \subsection{容量敏感性}
 
-表 \ref{tab:capacity} 整理了探索实验结果。
+表 \ref{tab:capacity} 整理了我们的探索实验结果。
 
 \begin{table}[H]
   \centering
@@ -535,11 +715,13 @@ capacity repeat leaves splits updates max_equal_labels range_hits
   \end{tabular}
 \end{table}
 
-可以看到，叶容量从 2 增加到 6 后，分裂次数从 11 降到 3，旧密文更新总数从 160 降到 58，最大等值标签数从 12 降到 4。较小叶容量带来更细粒度的同值分散，服务器看到的单个标签频次更低；代价是分裂更频繁、更新链更长、等值 token 更宽。较大叶容量降低维护成本，频率摊薄效果随之减弱。
+我们看到，叶容量从 2 增加到 6 后，分裂次数从 11 降到 3，旧密文更新总数从 160 降到 58，最大等值标签数从 12 降到 4。较小叶容量带来更细粒度的同值分散，服务器看到的单个标签频次更低；代价是分裂更频繁、更新链更长、等值 token 更宽。较大叶容量降低维护成本，频率摊薄效果随之减弱。
 
-这一实验说明 FH-OPE 参数选择需要结合应用场景。若数据写入频繁且查询延迟敏感，可以选择较大叶容量降低更新成本；若重复值非常集中且更重视频率隐藏，可以选择较小叶容量并接受更高的动态维护开销。
+据此我们认为，FH-OPE 参数选择需要结合应用场景。若数据写入频繁且查询延迟敏感，可以选择较大叶容量降低更新成本；若重复值非常集中且更重视频率隐藏，可以选择较小叶容量并接受更高的动态维护开销。
 
 表 \ref{tab:capacity} 中 \texttt{range\_hits} 在各组实验中保持一致，说明容量参数改变的是编码树内部形态和维护开销，明文查询语义保持稳定。也就是说，无论叶容量如何变化，只要客户端和服务器完成同步更新，范围查询返回的候选集合应保持正确。这一点对于工程实现很重要：参数调优影响性能和泄露轮廓，不应改变查询结果本身。
+
+从参数选择角度看，若系统写入频繁、服务器批量更新成本较高，可以选择较大的叶容量，例如 $B=6$，以减少分裂次数和旧密文更新量；若数据集中存在明显高频值，且实验目标更偏向削弱单标签频率峰值，可以选择较小叶容量，例如 $B=2$ 或 $B=3$。如果应用主要执行范围查询，容量变化通常不会改变查询语义；如果应用大量执行等值查询，则还需要控制等值 token 宽度，避免客户端每次查询携带过多标签。
 
 \subsection{正确性验证}
 
@@ -551,416 +733,74 @@ capacity repeat leaves splits updates max_equal_labels range_hits
   \item \textbf{解密不变量}：客户端用 \texttt{(label, serial)} 查找叶节点时，若 serial 位于标签对应叶中，则返回该叶明文。主实验末尾所有记录均能正确解密，说明前两个不变量保持成立。
 \end{enumerate}
 
+同步失败实验进一步验证了第二个不变量的重要性。第一次同值叶分裂时若跳过 3 条旧密文更新，服务器等值查询会把 row3 误判为 \texttt{42} 的候选记录，而 row3 的真实明文为 \texttt{60}；同时 row5、row6 和 row3 都无法通过客户端当前编码树解密。由此可见，FH-OPE 的查询正确性不仅依赖编码树本身，也依赖客户端和服务器之间的更新协议完整执行。
+
 \section{安全性与局限性分析}
 
 FH-OPE 相比确定性 OPE 减少了直接频率泄露。相同明文的多条记录被分配到多个相邻标签，服务器难以通过单个标签出现次数得到真实频率。同时，每次插入都带有新的 serial，密文二元组保持唯一性。
 
 该方案仍然泄露顺序关系。服务器可以观察记录的相对大小、范围查询访问模式以及同值叶所在的相邻标签集合。等值查询 token 会暴露某一明文当前对应的标签集合宽度，攻击者若能长期观察更新过程，仍可能推断部分分布信息。因此 FH-OPE 适合降低频率攻击强度，在强隐私场景中还应结合访问模式隐藏、批量更新、噪声填充或 ORAM 等技术。
 
-本实验实现采用教学化标签刷新策略，全树按固定步长重标号，便于观察分裂和更新。真实系统可采用更复杂的稀疏标签、局部重编码或摊还重平衡策略，降低单次插入造成的大范围更新。
+\begin{table}[H]
+  \centering
+  \caption{FH-OPE 的服务器可见信息与泄露含义}
+  \label{tab:leakage-profile}
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    可观察信息 & 服务器是否可见 & 泄露含义 \\
+    \midrule
+    密文标签顺序 & 可见 & 保留 OPE 的大小关系，支持排序和范围查询 \\
+    单个标签频次 & 可见但被削弱 & 高频明文被拆到多个相邻标签，单点计数不再等于真实频次 \\
+    等值 token 标签集合 & 查询时可见 & 暴露某个明文当前对应的标签数量和相邻位置 \\
+    范围 token 边界 & 查询时可见 & 暴露查询区间在密文空间中的左右边界 \\
+    旧密文更新次数 & 可见 & 频繁分裂可能暗示某些值重复插入较多 \\
+    访问模式 & 可见 & 相同或相近查询可能返回重叠候选集合 \\
+    明文值与编码树结构 & 不可见 & 服务器不保存 \texttt{value}，也不维护客户端树 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+表 \ref{tab:leakage-profile} 说明，FH-OPE 的目标不是隐藏所有信息，而是在 OPE 必然泄露顺序的前提下减少直接频率泄露。相比确定性 OPE，它把“某个密文出现 12 次”弱化为“某段相邻标签中存在若干候选记录”；但等值查询 token、更新模式和访问模式仍然会给长期观察者提供统计线索。因此，我们认为 FH-OPE 更适合中等泄露容忍场景，而不能替代完全访问模式隐藏方案。
+
+我们的实现采用便于复现和核对的标签刷新策略，全树按固定步长重标号，便于观察分裂和更新。真实系统可采用更复杂的稀疏标签、局部重编码或摊还重平衡策略，降低单次插入造成的大范围更新。
 
 \section{实验结论}
 
-本实验完成了 FH-OPE 方案的端到端复现。程序实现了客户端编码树、同值叶分裂、旧密文重编码更新、服务器排序、范围查询、等值查询和客户端解密校验。通过连续插入相同明文 \texttt{42}，实验清晰展示了编码树从单个 \texttt{42} 叶扩展为多个相邻 \texttt{42} 叶的过程，也展示了每次分裂后服务器旧密文标签同步更新的必要性。
+我们完成了 FH-OPE 方案的端到端复现。程序实现了客户端编码树、同值叶分裂、旧密文重编码更新、服务器排序、范围查询、等值查询和客户端解密校验。通过连续插入相同明文 \texttt{42}，我们清晰记录了编码树从单个 \texttt{42} 叶扩展为多个相邻 \texttt{42} 叶的过程，也验证了每次分裂后服务器旧密文标签同步更新的必要性。
 
 进一步的容量敏感性探索表明，叶容量是 FH-OPE 中影响安全性和性能的重要参数。较小容量增强重复值分散效果，但会增加分裂次数、更新总量和等值 token 宽度；较大容量降低动态维护成本，同时保留更多频率聚集。该结果加深了对 FH-OPE 工程权衡的理解，也为后续优化提供了明确方向。
 
 \newpage
 \appendix
-\section{完整源码}
+\section{代码与运行方式}
 
-\subsection{\texttt{fhope.py}}
-\begin{lstlisting}[language=Python,caption={FH-OPE 核心实现}]
-from __future__ import annotations
+本附录保留可复现实验所需的文件说明和运行命令。完整源码已随报告目录提交，并同步开源于 GitHub 仓库：
+\[
+  \texttt{https://github.com/ekshub/Data\_Security/tree/main/Lab4}
+\]
 
-from dataclasses import dataclass, field
-from typing import Iterable, List, Optional, Tuple
+\begin{table}[H]
+  \centering
+  \caption{附录源码文件说明}
+  \label{tab:appendix-source-files}
+  \begin{tabularx}{0.95\textwidth}{lX}
+    \toprule
+    文件 & 说明 \\
+    \midrule
+    \texttt{fhope.py} & FH-OPE 客户端编码树、叶节点分裂、标签刷新、服务器密文表、范围查询和等值查询的核心实现。\\
+    \texttt{client.py} & 主实验脚本，复现重复插入 \texttt{42}、同值叶分裂、旧密文同步、排序查询和解密校验。\\
+    \texttt{explore\_capacity.py} & 容量敏感性实验脚本，比较不同叶容量下的分裂次数、更新开销和等值 token 宽度。\\
+    \texttt{compare\_and\_failure.py} & 确定性 OPE 对照、多热点值实验、峰值保留比例/更新放大系数统计，以及同步失败实验。\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-
-Ciphertext = Tuple[int, int]
-
-
-@dataclass
-class EncodingLeaf:
-    """A leaf in the mutable FH-OPE encoding tree."""
-
-    value: int
-    capacity: int
-    label: int = 0
-    slots: List[int] = field(default_factory=list)
-
-    @property
-    def count(self) -> int:
-        return len(self.slots)
-
-    @property
-    def full(self) -> bool:
-        return self.count >= self.capacity
-
-    def add(self, serial: int) -> Ciphertext:
-        if self.full:
-            raise ValueError("cannot insert into a full leaf")
-        self.slots.append(serial)
-        return (self.label, serial)
-
-
-@dataclass
-class InsertEvent:
-    value: int
-    ciphertext: Ciphertext
-    split: bool
-    relabeled: bool
-    changed_labels: List[Tuple[int, int, int, int]]
-
-
-class FHOPEClient:
-    """Educational reproduction of a frequency-hiding OPE encoder.
-
-    The client keeps a mutable encoding tree. Every insertion receives a fresh
-    ciphertext, so repeated plaintext values are not mapped to one fixed code.
-    When all leaves for a value are full, the client splits one of those leaves
-    into two adjacent leaves with the same plaintext value and relabels the
-    order-preserving labels. The server only stores ciphertext tuples.
-    """
-
-    def __init__(self, leaf_capacity: int = 3, label_stride: int = 100) -> None:
-        if leaf_capacity < 1:
-            raise ValueError("leaf_capacity must be positive")
-        if label_stride < 1:
-            raise ValueError("label_stride must be positive")
-        self.leaf_capacity = leaf_capacity
-        self.label_stride = label_stride
-        self._leaves: List[EncodingLeaf] = []
-        self._serial = 0
-
-    def bulk_insert(self, values: Iterable[int]) -> List[InsertEvent]:
-        return [self.insert(value) for value in values]
-
-    def insert(self, value: int) -> InsertEvent:
-        self._serial += 1
-
-        changed_labels: List[Tuple[int, int, int, int]] = []
-        split = False
-        relabeled = False
-
-        candidate = self._find_non_full_equal_leaf(value)
-        if candidate is None:
-            old_serial_labels = self._current_serial_labels()
-            if self._has_equal_leaf(value):
-                self._split_equal_leaf(value)
-                split = True
-            else:
-                self._insert_new_leaf(value)
-
-            self._relabel()
-            changed_labels = self._changed_serial_labels(old_serial_labels)
-            relabeled = bool(changed_labels)
-            candidate = self._find_non_full_equal_leaf(value)
-
-        if candidate is None:
-            raise RuntimeError("internal error: no target leaf after insert/split")
-
-        ciphertext = candidate.add(self._serial)
-        return InsertEvent(
-            value=value,
-            ciphertext=ciphertext,
-            split=split,
-            relabeled=relabeled,
-            changed_labels=changed_labels,
-        )
-
-    def encode_range_token(
-        self, low: Optional[int] = None, high: Optional[int] = None
-    ) -> Tuple[Optional[int], Optional[int]]:
-        """Return an order token suitable for server-side range filtering."""
-
-        labels = [
-            leaf.label
-            for leaf in self._leaves
-            if (low is None or leaf.value >= low) and (high is None or leaf.value <= high)
-        ]
-        if not labels:
-            return None, None
-        return min(labels), max(labels)
-
-    def equal_tokens(self, value: int) -> List[int]:
-        """Return all labels that may contain a value.
-
-        Equality needs multiple labels because duplicates can be spread over
-        several adjacent leaves, which is the frequency-hiding part of the demo.
-        """
-
-        return [leaf.label for leaf in self._leaves if leaf.value == value]
-
-    def decrypt(self, ciphertext: Ciphertext) -> Optional[int]:
-        label, serial = ciphertext
-        for leaf in self._leaves:
-            if leaf.label == label and serial in leaf.slots:
-                return leaf.value
-        return None
-
-    def snapshot(self) -> List[dict]:
-        return [
-            {
-                "index": index,
-                "value": leaf.value,
-                "label": leaf.label,
-                "count": leaf.count,
-                "capacity": leaf.capacity,
-                "serials": list(leaf.slots),
-            }
-            for index, leaf in enumerate(self._leaves)
-        ]
-
-    def _find_non_full_equal_leaf(self, value: int) -> Optional[EncodingLeaf]:
-        equal = [leaf for leaf in self._leaves if leaf.value == value and not leaf.full]
-        if not equal:
-            return None
-        return min(equal, key=lambda leaf: leaf.count)
-
-    def _has_equal_leaf(self, value: int) -> bool:
-        return any(leaf.value == value for leaf in self._leaves)
-
-    def _insert_new_leaf(self, value: int) -> None:
-        index = 0
-        while index < len(self._leaves) and self._leaves[index].value <= value:
-            index += 1
-        self._leaves.insert(index, EncodingLeaf(value=value, capacity=self.leaf_capacity))
-
-    def _split_equal_leaf(self, value: int) -> None:
-        equal_indexes = [
-            index for index, leaf in enumerate(self._leaves) if leaf.value == value
-        ]
-        if not equal_indexes:
-            raise ValueError("cannot split a missing value")
-
-        source_index = max(equal_indexes, key=lambda index: self._leaves[index].count)
-        source = self._leaves[source_index]
-        moved = source.slots[source.count // 2 :]
-        source.slots = source.slots[: source.count // 2]
-
-        sibling = EncodingLeaf(value=value, capacity=self.leaf_capacity, slots=moved)
-        self._leaves.insert(source_index + 1, sibling)
-
-    def _relabel(self) -> None:
-        for index, leaf in enumerate(self._leaves):
-            leaf.label = (index + 1) * self.label_stride
-
-    def _current_serial_labels(self) -> dict[int, Tuple[int, int]]:
-        serial_labels: dict[int, Tuple[int, int]] = {}
-        for leaf in self._leaves:
-            for serial in leaf.slots:
-                serial_labels[serial] = (leaf.value, leaf.label)
-        return serial_labels
-
-    def _changed_serial_labels(
-        self, old_serial_labels: dict[int, Tuple[int, int]]
-    ) -> List[Tuple[int, int, int, int]]:
-        changed: List[Tuple[int, int, int, int]] = []
-        for leaf in self._leaves:
-            for serial in leaf.slots:
-                old = old_serial_labels.get(serial)
-                if old is None:
-                    continue
-                value, old_label = old
-                if old_label != leaf.label:
-                    changed.append((value, serial, old_label, leaf.label))
-        return changed
-
-
-class OPEServer:
-    """Minimal server that stores and compares FH-OPE ciphertexts."""
-
-    def __init__(self) -> None:
-        self.rows: List[Tuple[int, Ciphertext]] = []
-
-    def insert(self, row_id: int, ciphertext: Ciphertext) -> None:
-        self.rows.append((row_id, ciphertext))
-
-    def apply_updates(self, updates: Iterable[Tuple[int, int, int, int]]) -> None:
-        update_by_serial = {
-            serial: (old_label, new_label)
-            for _value, serial, old_label, new_label in updates
-        }
-        refreshed: List[Tuple[int, Ciphertext]] = []
-        for row_id, (label, serial) in self.rows:
-            update = update_by_serial.get(serial)
-            if update is None:
-                refreshed.append((row_id, (label, serial)))
-                continue
-
-            old_label, new_label = update
-            if label != old_label:
-                raise ValueError(
-                    f"server ciphertext label mismatch for serial {serial}: "
-                    f"expected {old_label}, got {label}"
-                )
-            refreshed.append((row_id, (new_label, serial)))
-        self.rows = refreshed
-
-    def order_by_ciphertext(self) -> List[Tuple[int, Ciphertext]]:
-        return sorted(self.rows, key=lambda row: row[1])
-
-    def range_query(
-        self, token: Tuple[Optional[int], Optional[int]]
-    ) -> List[Tuple[int, Ciphertext]]:
-        low_label, high_label = token
-        if low_label is None or high_label is None:
-            return []
-        return [
-            (row_id, ct)
-            for row_id, ct in self.rows
-            if low_label <= ct[0] <= high_label
-        ]
-
-    def equal_query(self, labels: Iterable[int]) -> List[Tuple[int, Ciphertext]]:
-        label_set = set(labels)
-        return [(row_id, ct) for row_id, ct in self.rows if ct[0] in label_set]
+\begin{lstlisting}[language=bash,caption={实验运行命令汇总}]
+python client.py
+python explore_capacity.py
+python compare_and_failure.py
 \end{lstlisting}
 
-\subsection{\texttt{client.py}}
-\begin{lstlisting}[language=Python,caption={重复值插入主实验脚本}]
-from __future__ import annotations
-
-from fhope import FHOPEClient, OPEServer
-
-
-def print_tree(client: FHOPEClient) -> None:
-    print("  encoding tree:")
-    for leaf in client.snapshot():
-        fill = f"{leaf['count']}/{leaf['capacity']}"
-        serials = ",".join(str(serial) for serial in leaf["serials"])
-        print(
-            "    "
-            f"leaf#{leaf['index']:02d} "
-            f"value={leaf['value']:>3} "
-            f"label={leaf['label']:>4} "
-            f"fill={fill:<3} "
-            f"serials=[{serials}]"
-        )
-
-
-def print_event(step: int, event) -> None:
-    ct_label, ct_serial = event.ciphertext
-    print(
-        f"\n[{step:02d}] insert value={event.value} "
-        f"=> ciphertext=(label={ct_label}, serial={ct_serial})"
-    )
-    if event.split:
-        print("  split: all leaves for this value were full; created an adjacent leaf")
-    if event.relabeled:
-        print("  relabel: encoding labels were refreshed to preserve order")
-    if event.changed_labels:
-        print("  updated old ciphertext labels:")
-        for value, serial, old_label, new_label in event.changed_labels:
-            print(
-                f"    value={value} serial={serial}: "
-                f"label {old_label} -> {new_label}"
-            )
-
-
-def main() -> None:
-    client = FHOPEClient(leaf_capacity=3, label_stride=100)
-    server = OPEServer()
-
-    repeated_value = 42
-    values = [10, 25, 60] + [repeated_value] * 12 + [5, 90]
-
-    print("FH-OPE repeated-value insertion experiment")
-    print(f"leaf capacity = {client.leaf_capacity}")
-    print(f"repeated plaintext value = {repeated_value}")
-
-    for row_id, value in enumerate(values, start=1):
-        event = client.insert(value)
-        server.apply_updates(event.changed_labels)
-        server.insert(row_id, event.ciphertext)
-        print_event(row_id, event)
-        print_tree(client)
-
-        if value == repeated_value:
-            labels = client.equal_tokens(repeated_value)
-            matches = server.equal_query(labels)
-            print(f"  equality token labels for {repeated_value}: {labels}")
-            print(f"  server equality hits: {[row_id for row_id, _ in matches]}")
-
-    token = client.encode_range_token(20, 70)
-    result = server.range_query(token)
-    ordered = server.order_by_ciphertext()
-
-    print("\nFinal order by ciphertext label:")
-    print("  " + " ".join(f"row{row_id}:{ct}" for row_id, ct in ordered))
-
-    print("\nRange query demo: 20 <= plaintext <= 70")
-    print(f"  range token labels: {token}")
-    print(f"  server candidate rows: {[row_id for row_id, _ in result]}")
-
-    print("\nClient-side decryption check:")
-    for row_id, ciphertext in ordered:
-        print(f"  row{row_id:02d} ciphertext={ciphertext} -> {client.decrypt(ciphertext)}")
-
-
-if __name__ == "__main__":
-    main()
-\end{lstlisting}
-
-\subsection{\texttt{explore\_capacity.py}}
-\begin{lstlisting}[language=Python,caption={叶容量敏感性探索脚本}]
-from __future__ import annotations
-
-from fhope import FHOPEClient, OPEServer
-
-
-def run_capacity_experiment(capacity: int, repeat_times: int = 24) -> dict:
-    client = FHOPEClient(leaf_capacity=capacity, label_stride=100)
-    server = OPEServer()
-    values = [10, 25, 60] + [42] * repeat_times + [5, 90]
-
-    split_count = 0
-    total_updates = 0
-    max_token_width = 0
-
-    for row_id, value in enumerate(values, start=1):
-        event = client.insert(value)
-        server.apply_updates(event.changed_labels)
-        server.insert(row_id, event.ciphertext)
-
-        split_count += int(event.split)
-        total_updates += len(event.changed_labels)
-        max_token_width = max(max_token_width, len(client.equal_tokens(42)))
-
-    token = client.encode_range_token(20, 70)
-    range_hits = len(server.range_query(token))
-
-    return {
-        "capacity": capacity,
-        "repeat_times": repeat_times,
-        "leaf_count": len(client.snapshot()),
-        "split_count": split_count,
-        "total_updates": total_updates,
-        "max_equal_token_width": max_token_width,
-        "range_hits": range_hits,
-    }
-
-
-def main() -> None:
-    print("FH-OPE capacity sensitivity experiment")
-    print("capacity repeat leaves splits updates max_equal_labels range_hits")
-    for capacity in (2, 3, 4, 6):
-        result = run_capacity_experiment(capacity)
-        print(
-            f"{result['capacity']:>8} "
-            f"{result['repeat_times']:>6} "
-            f"{result['leaf_count']:>6} "
-            f"{result['split_count']:>6} "
-            f"{result['total_updates']:>7} "
-            f"{result['max_equal_token_width']:>16} "
-            f"{result['range_hits']:>10}"
-        )
-
-
-if __name__ == "__main__":
-    main()
-\end{lstlisting}
-
+我们在正文中已经给出关键数据结构、插入算法、服务器同步逻辑和查询 token 生成过程。附录不再重复粘贴全部源码，以避免代码清单占据过多篇幅；检查或复现实验时可直接查看同目录下的上述 Python 文件。
 
 \end{document}
