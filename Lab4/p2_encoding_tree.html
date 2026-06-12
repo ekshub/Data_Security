@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FH-OPE 编码树结构图</title>
+  <style>
+    :root {
+      --ink: #1f2933;
+      --muted: #607080;
+      --line: #263445;
+      --node-stroke: #173f83;
+      --node-fill: #edf5ff;
+      --leaf-stroke: #0a6872;
+      --leaf-fill: #f3fbfb;
+      --teal: #0a7f85;
+      --teal-soft: #e7f7f5;
+      --orange: #d9901f;
+      --empty: #f7fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+      font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+    }
+
+    .figure {
+      width: min(1500px, 98vw);
+      aspect-ratio: 16 / 9;
+      background: #fff;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tree-edge {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 2.1;
+      stroke-linecap: round;
+    }
+
+    .node {
+      fill: var(--node-fill);
+      stroke: var(--node-stroke);
+      stroke-width: 1.8;
+    }
+
+    .route-text {
+      font-size: 22px;
+      font-weight: 600;
+      fill: var(--ink);
+    }
+
+    .route-sub {
+      font-size: 16px;
+      fill: var(--muted);
+    }
+
+    .leaf {
+      fill: var(--leaf-fill);
+      stroke: var(--leaf-stroke);
+      stroke-width: 1.8;
+      rx: 9;
+    }
+
+    .leaf-main {
+      font-size: 20px;
+      font-weight: 650;
+      fill: var(--ink);
+    }
+
+    .leaf-code {
+      font-size: 16px;
+      fill: var(--muted);
+    }
+
+    .capacity-label {
+      font-size: 14px;
+      fill: var(--muted);
+    }
+
+    .slot-filled {
+      fill: var(--teal);
+      stroke: #05565b;
+      stroke-width: 1;
+    }
+
+    .slot-empty {
+      fill: var(--empty);
+      stroke: #95a3af;
+      stroke-width: 1;
+    }
+
+    .group-band {
+      fill: var(--teal-soft);
+      stroke: var(--teal);
+      stroke-width: 2;
+      stroke-dasharray: 8 8;
+      rx: 16;
+    }
+
+    .group-label {
+      font-size: 22px;
+      font-weight: 650;
+      fill: var(--teal);
+    }
+
+    .order-link {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-dasharray: 5 7;
+    }
+  </style>
+</head>
+<body>
+  <main class="figure" aria-label="FH-OPE 客户端编码树结构图">
+    <svg viewBox="0 0 1500 844" role="img">
+      <!-- repeated-value group background -->
+      <rect class="group-band" x="430" y="520" width="620" height="253"></rect>
+      <text class="group-label" x="740" y="805" text-anchor="middle">同一明文的相邻编码叶</text>
+
+      <!-- tree edges -->
+      <path class="tree-edge" d="M 750 92 L 455 190"></path>
+      <path class="tree-edge" d="M 750 92 L 1045 190"></path>
+
+      <path class="tree-edge" d="M 455 260 L 248 360"></path>
+      <path class="tree-edge" d="M 455 260 L 575 360"></path>
+      <path class="tree-edge" d="M 1045 260 L 920 360"></path>
+      <path class="tree-edge" d="M 1045 260 L 1248 360"></path>
+
+      <path class="tree-edge" d="M 248 430 L 155 548"></path>
+      <path class="tree-edge" d="M 248 430 L 330 548"></path>
+      <path class="tree-edge" d="M 575 430 L 505 548"></path>
+      <path class="tree-edge" d="M 575 430 L 680 548"></path>
+      <path class="tree-edge" d="M 920 430 L 855 548"></path>
+      <path class="tree-edge" d="M 1045 260 L 1130 548"></path>
+      <path class="tree-edge" d="M 1248 430 L 1295 548"></path>
+
+      <!-- route nodes -->
+      <circle class="node" cx="750" cy="70" r="45"></circle>
+      <text class="route-text" x="750" y="78" text-anchor="middle">根</text>
+
+      <g>
+        <rect class="node" x="345" y="180" width="220" height="80" rx="12"></rect>
+        <text class="route-text" x="455" y="214" text-anchor="middle">路由节点</text>
+        <line x1="365" y1="228" x2="545" y2="228" stroke="#9cb0c2" stroke-width="1.2"></line>
+        <text class="route-sub" x="455" y="250" text-anchor="middle">小值 | 42 区间</text>
+      </g>
+
+      <g>
+        <rect class="node" x="935" y="180" width="220" height="80" rx="12"></rect>
+        <text class="route-text" x="1045" y="214" text-anchor="middle">路由节点</text>
+        <line x1="955" y1="228" x2="1135" y2="228" stroke="#9cb0c2" stroke-width="1.2"></line>
+        <text class="route-sub" x="1045" y="250" text-anchor="middle">42 区间 | 大值</text>
+      </g>
+
+      <g>
+        <rect class="node" x="138" y="350" width="220" height="80" rx="12"></rect>
+        <text class="route-text" x="248" y="384" text-anchor="middle">路由节点</text>
+        <line x1="158" y1="398" x2="338" y2="398" stroke="#9cb0c2" stroke-width="1.2"></line>
+        <text class="route-sub" x="248" y="420" text-anchor="middle">15 | 27</text>
+      </g>
+
+      <g>
+        <rect class="node" x="465" y="350" width="220" height="80" rx="12"></rect>
+        <text class="route-text" x="575" y="384" text-anchor="middle">路由节点</text>
+        <line x1="485" y1="398" x2="665" y2="398" stroke="#9cb0c2" stroke-width="1.2"></line>
+        <text class="route-sub" x="575" y="420" text-anchor="middle">42 | 42</text>
+      </g>
+
+      <g>
+        <rect class="node" x="810" y="350" width="220" height="80" rx="12"></rect>
+        <text class="route-text" x="920" y="384" text-anchor="middle">路由节点</text>
+        <line x1="830" y1="398" x2="1010" y2="398" stroke="#9cb0c2" stroke-width="1.2"></line>
+        <text class="route-sub" x="920" y="420" text-anchor="middle">42 | 58</text>
+      </g>
+
+      <g>
+        <rect class="node" x="1138" y="350" width="220" height="80" rx="12"></rect>
+        <text class="route-text" x="1248" y="384" text-anchor="middle">路由节点</text>
+        <line x1="1158" y1="398" x2="1338" y2="398" stroke="#9cb0c2" stroke-width="1.2"></line>
+        <text class="route-sub" x="1248" y="420" text-anchor="middle">58 | 73</text>
+      </g>
+
+      <!-- ordered leaves -->
+      <g id="leaves">
+        <!-- leaf template instances are written explicitly for stable rendering -->
+        <g transform="translate(55 548)">
+          <rect class="leaf" width="140" height="145"></rect>
+          <text class="leaf-main" x="70" y="35" text-anchor="middle">明文 15</text>
+          <text class="leaf-code" x="70" y="64" text-anchor="middle">编码 L1</text>
+          <text class="capacity-label" x="16" y="94">容量</text>
+          <rect class="slot-filled" x="58" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="76" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="94" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="112" y="81" width="16" height="16"></rect>
+          <text class="capacity-label" x="70" y="125" text-anchor="middle">4 / 4</text>
+        </g>
+
+        <g transform="translate(230 548)">
+          <rect class="leaf" width="140" height="145"></rect>
+          <text class="leaf-main" x="70" y="35" text-anchor="middle">明文 27</text>
+          <text class="leaf-code" x="70" y="64" text-anchor="middle">编码 L2</text>
+          <text class="capacity-label" x="16" y="94">容量</text>
+          <rect class="slot-filled" x="58" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="76" y="81" width="16" height="16"></rect>
+          <rect class="slot-empty" x="94" y="81" width="16" height="16"></rect>
+          <rect class="slot-empty" x="112" y="81" width="16" height="16"></rect>
+          <text class="capacity-label" x="70" y="125" text-anchor="middle">2 / 4</text>
+        </g>
+
+        <g transform="translate(460 548)">
+          <rect class="leaf" width="140" height="145"></rect>
+          <text class="leaf-main" x="70" y="35" text-anchor="middle">明文 42</text>
+          <text class="leaf-code" x="70" y="64" text-anchor="middle">编码 L3</text>
+          <text class="capacity-label" x="16" y="94">容量</text>
+          <rect class="slot-filled" x="58" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="76" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="94" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="112" y="81" width="16" height="16"></rect>
+          <text class="capacity-label" x="70" y="125" text-anchor="middle">4 / 4</text>
+        </g>
+
+        <g transform="translate(635 548)">
+          <rect class="leaf" width="140" height="145"></rect>
+          <text class="leaf-main" x="70" y="35" text-anchor="middle">明文 42</text>
+          <text class="leaf-code" x="70" y="64" text-anchor="middle">编码 L4</text>
+          <text class="capacity-label" x="16" y="94">容量</text>
+          <rect class="slot-filled" x="58" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="76" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="94" y="81" width="16" height="16"></rect>
+          <rect class="slot-empty" x="112" y="81" width="16" height="16"></rect>
+          <text class="capacity-label" x="70" y="125" text-anchor="middle">3 / 4</text>
+        </g>
+
+        <g transform="translate(810 548)">
+          <rect class="leaf" width="140" height="145"></rect>
+          <text class="leaf-main" x="70" y="35" text-anchor="middle">明文 42</text>
+          <text class="leaf-code" x="70" y="64" text-anchor="middle">编码 L5</text>
+          <text class="capacity-label" x="16" y="94">容量</text>
+          <rect class="slot-filled" x="58" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="76" y="81" width="16" height="16"></rect>
+          <rect class="slot-empty" x="94" y="81" width="16" height="16"></rect>
+          <rect class="slot-empty" x="112" y="81" width="16" height="16"></rect>
+          <text class="capacity-label" x="70" y="125" text-anchor="middle">2 / 4</text>
+        </g>
+
+        <g transform="translate(1070 548)">
+          <rect class="leaf" width="140" height="145"></rect>
+          <text class="leaf-main" x="70" y="35" text-anchor="middle">明文 58</text>
+          <text class="leaf-code" x="70" y="64" text-anchor="middle">编码 L6</text>
+          <text class="capacity-label" x="16" y="94">容量</text>
+          <rect class="slot-filled" x="58" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="76" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="94" y="81" width="16" height="16"></rect>
+          <rect class="slot-empty" x="112" y="81" width="16" height="16"></rect>
+          <text class="capacity-label" x="70" y="125" text-anchor="middle">3 / 4</text>
+        </g>
+
+        <g transform="translate(1245 548)">
+          <rect class="leaf" width="140" height="145"></rect>
+          <text class="leaf-main" x="70" y="35" text-anchor="middle">明文 73</text>
+          <text class="leaf-code" x="70" y="64" text-anchor="middle">编码 L7</text>
+          <text class="capacity-label" x="16" y="94">容量</text>
+          <rect class="slot-filled" x="58" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="76" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="94" y="81" width="16" height="16"></rect>
+          <rect class="slot-filled" x="112" y="81" width="16" height="16"></rect>
+          <text class="capacity-label" x="70" y="125" text-anchor="middle">4 / 4</text>
+        </g>
+      </g>
+
+      <!-- subtle ordered-leaf links -->
+      <path class="order-link" d="M 195 620 L 230 620"></path>
+      <path class="order-link" d="M 370 620 L 460 620"></path>
+      <path class="order-link" d="M 600 620 L 635 620"></path>
+      <path class="order-link" d="M 775 620 L 810 620"></path>
+      <path class="order-link" d="M 950 620 L 1070 620"></path>
+      <path class="order-link" d="M 1210 620 L 1245 620"></path>
+    </svg>
+  </main>
+</body>
+</html>

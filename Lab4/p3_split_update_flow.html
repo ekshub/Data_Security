@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FH-OPE 分裂与更新流程图</title>
+  <style>
+    :root {
+      --ink: #1f2933;
+      --muted: #627181;
+      --line: #263445;
+      --card: #ffffff;
+      --card-border: #cfd7df;
+      --blue: #1f5fb5;
+      --blue-soft: #edf5ff;
+      --teal: #0a7f85;
+      --teal-soft: #e8f7f6;
+      --orange: #d9901f;
+      --orange-soft: #fff5df;
+      --gray-soft: #f7fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+      font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+    }
+
+    .figure {
+      width: min(1680px, 98vw);
+      aspect-ratio: 16 / 9;
+      background: #fff;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card {
+      fill: var(--card);
+      stroke: var(--card-border);
+      stroke-width: 1.5;
+      rx: 18;
+    }
+
+    .step-circle-blue {
+      fill: var(--blue);
+    }
+
+    .step-circle-teal {
+      fill: var(--teal);
+    }
+
+    .step-num {
+      fill: #fff;
+      font-size: 30px;
+      font-weight: 800;
+    }
+
+    .step-title {
+      fill: var(--ink);
+      font-size: 29px;
+      font-weight: 750;
+    }
+
+    .caption {
+      fill: var(--ink);
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .small {
+      fill: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .tiny {
+      fill: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tree-line {
+      fill: none;
+      stroke: #687789;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+    }
+
+    .tree-node {
+      fill: #fff;
+      stroke: #687789;
+      stroke-width: 1.5;
+    }
+
+    .leaf {
+      fill: #fff;
+      stroke: #687789;
+      stroke-width: 1.3;
+      rx: 7;
+    }
+
+    .leaf-blue {
+      fill: var(--blue-soft);
+      stroke: var(--blue);
+      stroke-width: 1.6;
+      rx: 7;
+    }
+
+    .leaf-teal {
+      fill: var(--teal-soft);
+      stroke: var(--teal);
+      stroke-width: 1.6;
+      rx: 7;
+    }
+
+    .leaf-orange {
+      fill: var(--orange-soft);
+      stroke: var(--orange);
+      stroke-width: 1.7;
+      rx: 7;
+    }
+
+    .leaf-text {
+      fill: var(--ink);
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .dashed-blue {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 1.6;
+      stroke-dasharray: 7 7;
+      rx: 10;
+    }
+
+    .dashed-teal {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 1.6;
+      stroke-dasharray: 7 7;
+      rx: 10;
+    }
+
+    .slot-filled {
+      fill: var(--teal);
+      stroke: #05565b;
+      stroke-width: 0.8;
+    }
+
+    .slot-empty {
+      fill: #fff;
+      stroke: #9aa8b5;
+      stroke-width: 0.8;
+    }
+
+    .process-arrow-blue {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .process-arrow-teal {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .thin-arrow-blue {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .thin-arrow-teal {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .thin-arrow-orange {
+      fill: none;
+      stroke: var(--orange);
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .update-box {
+      fill: #fff;
+      stroke: var(--teal);
+      stroke-width: 1.4;
+      stroke-dasharray: 7 7;
+      rx: 12;
+    }
+
+    .map-row {
+      fill: #fff;
+      stroke: #c3ccd5;
+      stroke-width: 1;
+      rx: 5;
+    }
+
+    .map-row-new {
+      fill: #f1fbfa;
+      stroke: var(--teal);
+      stroke-width: 1.1;
+      rx: 5;
+    }
+
+    .server {
+      fill: #fff;
+      stroke: var(--teal);
+      stroke-width: 2;
+    }
+
+    .bottom-rule {
+      stroke: #d3d9df;
+      stroke-width: 1.2;
+      stroke-dasharray: 4 5;
+    }
+  </style>
+</head>
+<body>
+  <main class="figure" aria-label="FH-OPE 编码树分裂与服务器旧密文更新流程图">
+    <svg viewBox="0 0 1680 945" role="img">
+      <defs>
+        <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--blue)"></path>
+        </marker>
+        <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--teal)"></path>
+        </marker>
+        <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--orange)"></path>
+        </marker>
+      </defs>
+
+      <!-- Cards -->
+      <rect class="card" x="22" y="60" width="306" height="790"></rect>
+      <rect class="card" x="360" y="60" width="306" height="790"></rect>
+      <rect class="card" x="698" y="60" width="306" height="790"></rect>
+      <rect class="card" x="1036" y="60" width="306" height="790"></rect>
+      <rect class="card" x="1374" y="60" width="284" height="790"></rect>
+
+      <!-- Inter-card arrows -->
+      <path class="process-arrow-blue" marker-end="url(#arrow-blue)" d="M 328 447 L 358 447"></path>
+      <path class="process-arrow-blue" marker-end="url(#arrow-blue)" d="M 666 447 L 696 447"></path>
+      <path class="process-arrow-teal" marker-end="url(#arrow-teal)" d="M 1004 447 L 1034 447"></path>
+      <path class="process-arrow-teal" marker-end="url(#arrow-teal)" d="M 1342 447 L 1372 447"></path>
+
+      <!-- Stage headings -->
+      <g>
+        <circle class="step-circle-blue" cx="72" cy="110" r="24"></circle>
+        <text class="step-num" x="72" y="121" text-anchor="middle">1</text>
+        <text class="step-title" x="120" y="123">定位目标叶</text>
+      </g>
+      <g>
+        <circle class="step-circle-blue" cx="410" cy="110" r="24"></circle>
+        <text class="step-num" x="410" y="121" text-anchor="middle">2</text>
+        <text class="step-title" x="458" y="123">溢出分裂</text>
+      </g>
+      <g>
+        <circle class="step-circle-teal" cx="748" cy="110" r="24"></circle>
+        <text class="step-num" x="748" y="121" text-anchor="middle">3</text>
+        <text class="step-title" x="796" y="123">重标号</text>
+      </g>
+      <g>
+        <circle class="step-circle-teal" cx="1086" cy="110" r="24"></circle>
+        <text class="step-num" x="1086" y="121" text-anchor="middle">4</text>
+        <text class="step-title" x="1134" y="123">生成更新</text>
+      </g>
+      <g>
+        <circle class="step-circle-teal" cx="1424" cy="110" r="24"></circle>
+        <text class="step-num" x="1424" y="121" text-anchor="middle">5</text>
+        <text class="step-title" x="1472" y="123">刷新旧密文</text>
+      </g>
+
+      <!-- Stage 1: locate target leaf -->
+      <g transform="translate(54 225)">
+        <path class="tree-line" d="M 120 20 L 60 88 M 120 20 L 190 88"></path>
+        <circle class="tree-node" cx="120" cy="20" r="16"></circle>
+        <circle class="tree-node" cx="60" cy="88" r="15"></circle>
+        <circle class="tree-node" cx="190" cy="88" r="15"></circle>
+        <path class="tree-line" d="M 60 103 L 34 160 M 60 103 L 82 160 M 190 103 L 160 160 M 190 103 L 216 160"></path>
+        <rect class="leaf" x="12" y="160" width="48" height="42"></rect>
+        <rect class="leaf" x="70" y="160" width="48" height="42"></rect>
+        <rect class="leaf" x="138" y="160" width="48" height="42"></rect>
+        <rect class="leaf-orange" x="196" y="160" width="48" height="42"></rect>
+        <text class="leaf-text" x="36" y="187" text-anchor="middle">15</text>
+        <text class="leaf-text" x="94" y="187" text-anchor="middle">27</text>
+        <text class="leaf-text" x="162" y="187" text-anchor="middle">37</text>
+        <text class="leaf-text" x="220" y="187" text-anchor="middle">42</text>
+        <rect class="dashed-blue" x="130" y="150" width="124" height="62"></rect>
+        <text class="small" x="194" y="235" text-anchor="middle" fill="var(--blue)">目标叶</text>
+
+        <rect class="leaf-blue" x="52" y="315" width="50" height="44"></rect>
+        <text class="leaf-text" x="77" y="343" text-anchor="middle">48</text>
+        <text class="small" x="76" y="386" text-anchor="middle" fill="var(--blue)">新值</text>
+        <path class="thin-arrow-blue" marker-end="url(#arrow-blue)" d="M 105 335 C 150 318, 185 280, 205 218"></path>
+      </g>
+      <line class="bottom-rule" x1="52" y1="755" x2="300" y2="755"></line>
+      <text class="caption" x="175" y="803" text-anchor="middle">定位插入位置</text>
+
+      <!-- Stage 2: overflow and split -->
+      <g transform="translate(385 215)">
+        <text class="small" x="128" y="26" text-anchor="middle" fill="var(--blue)">插入后临时溢出</text>
+        <rect class="dashed-blue" x="58" y="56" width="140" height="64"></rect>
+        <rect class="leaf-orange" x="70" y="68" width="34" height="40"></rect>
+        <rect class="leaf-orange" x="108" y="68" width="34" height="40"></rect>
+        <rect class="leaf-orange" x="146" y="68" width="34" height="40"></rect>
+        <text class="leaf-text" x="87" y="94" text-anchor="middle">37</text>
+        <text class="leaf-text" x="125" y="94" text-anchor="middle">42</text>
+        <text class="leaf-text" x="163" y="94" text-anchor="middle">48</text>
+
+        <path class="thin-arrow-blue" marker-end="url(#arrow-blue)" d="M 128 126 C 108 168, 92 198, 78 240"></path>
+        <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 128 126 C 162 170, 188 202, 206 240"></path>
+
+        <text class="small" x="75" y="230" text-anchor="middle" fill="var(--blue)">左子叶</text>
+        <rect class="leaf-blue" x="42" y="248" width="38" height="42"></rect>
+        <rect class="leaf-blue" x="86" y="248" width="38" height="42"></rect>
+        <text class="leaf-text" x="61" y="276" text-anchor="middle">37</text>
+        <text class="leaf-text" x="105" y="276" text-anchor="middle">42</text>
+
+        <text class="small" x="205" y="230" text-anchor="middle" fill="var(--teal)">右子叶</text>
+        <rect class="leaf-teal" x="178" y="248" width="42" height="42"></rect>
+        <text class="leaf-text" x="199" y="276" text-anchor="middle">48</text>
+
+        <path class="tree-line" d="M 130 350 L 76 412 M 130 350 L 205 412"></path>
+        <circle class="tree-node" cx="130" cy="350" r="15"></circle>
+        <circle class="tree-node" cx="76" cy="412" r="14"></circle>
+        <circle class="tree-node" cx="205" cy="412" r="14"></circle>
+      </g>
+      <line class="bottom-rule" x1="390" y1="755" x2="638" y2="755"></line>
+      <text class="caption" x="513" y="803" text-anchor="middle">触发叶分裂</text>
+
+      <!-- Stage 3: relabel -->
+      <g transform="translate(720 205)">
+        <path class="tree-line" d="M 130 50 L 72 112 M 130 50 L 200 112"></path>
+        <circle class="tree-node" cx="130" cy="50" r="15"></circle>
+        <circle class="tree-node" cx="72" cy="112" r="14"></circle>
+        <circle class="tree-node" cx="200" cy="112" r="14"></circle>
+        <path class="tree-line" d="M 72 126 L 42 190 M 72 126 L 105 190 M 200 126 L 175 190 M 200 126 L 230 190"></path>
+        <rect class="leaf" x="18" y="190" width="48" height="40"></rect>
+        <rect class="leaf" x="82" y="190" width="48" height="40"></rect>
+        <rect class="leaf-blue" x="150" y="190" width="48" height="40"></rect>
+        <rect class="leaf-teal" x="214" y="190" width="48" height="40"></rect>
+        <text class="leaf-text" x="42" y="216" text-anchor="middle">15</text>
+        <text class="leaf-text" x="106" y="216" text-anchor="middle">27</text>
+        <text class="leaf-text" x="174" y="216" text-anchor="middle">37</text>
+        <text class="leaf-text" x="238" y="216" text-anchor="middle">48</text>
+
+        <rect class="dashed-blue" x="88" y="286" width="78" height="44"></rect>
+        <text class="small" x="127" y="314" text-anchor="middle">L3</text>
+        <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 172 308 L 214 308"></path>
+        <rect class="dashed-teal" x="220" y="286" width="78" height="44"></rect>
+        <text class="small" x="259" y="314" text-anchor="middle">L4</text>
+
+        <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 42 405 L 258 405"></path>
+        <text class="small" x="150" y="438" text-anchor="middle" fill="var(--teal)">顺序保持</text>
+      </g>
+      <line class="bottom-rule" x1="728" y1="755" x2="976" y2="755"></line>
+      <text class="caption" x="851" y="803" text-anchor="middle">更新标签</text>
+
+      <!-- Stage 4: generate update package -->
+      <g transform="translate(1057 194)">
+        <text class="small" x="132" y="32" text-anchor="middle" fill="var(--teal)">客户端更新模块</text>
+        <rect x="84" y="50" width="96" height="70" rx="8" fill="#fff" stroke="var(--teal)" stroke-width="3"></rect>
+        <rect x="112" y="120" width="40" height="10" fill="var(--teal)"></rect>
+        <line x1="132" y1="130" x2="132" y2="150" stroke="var(--teal)" stroke-width="4"></line>
+        <rect x="103" y="150" width="58" height="8" fill="var(--teal)"></rect>
+        <rect x="112" y="82" width="9" height="24" fill="#8bd2cf"></rect>
+        <rect x="129" y="70" width="9" height="36" fill="#5dbfbb"></rect>
+        <rect x="146" y="60" width="9" height="46" fill="#299f9b"></rect>
+
+        <rect class="update-box" x="18" y="185" width="230" height="315"></rect>
+        <text class="small" x="133" y="214" text-anchor="middle" fill="var(--teal)">更新包</text>
+        <text class="tiny" x="68" y="242" text-anchor="middle">旧密文</text>
+        <text class="tiny" x="196" y="242" text-anchor="middle">新密文</text>
+
+        <g>
+          <rect class="map-row" x="36" y="258" width="78" height="32"></rect>
+          <text class="tiny" x="75" y="279" text-anchor="middle">L3,s5</text>
+          <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 122 274 L 148 274"></path>
+          <rect class="map-row-new" x="156" y="258" width="78" height="32"></rect>
+          <text class="tiny" x="195" y="279" text-anchor="middle">L4,s5</text>
+        </g>
+        <g>
+          <rect class="map-row" x="36" y="302" width="78" height="32"></rect>
+          <text class="tiny" x="75" y="323" text-anchor="middle">L3,s6</text>
+          <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 122 318 L 148 318"></path>
+          <rect class="map-row-new" x="156" y="302" width="78" height="32"></rect>
+          <text class="tiny" x="195" y="323" text-anchor="middle">L4,s6</text>
+        </g>
+        <g>
+          <rect class="map-row" x="36" y="346" width="78" height="32"></rect>
+          <text class="tiny" x="75" y="367" text-anchor="middle">L4,s9</text>
+          <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 122 362 L 148 362"></path>
+          <rect class="map-row-new" x="156" y="346" width="78" height="32"></rect>
+          <text class="tiny" x="195" y="367" text-anchor="middle">L5,s9</text>
+        </g>
+        <g>
+          <rect class="map-row" x="36" y="390" width="78" height="32"></rect>
+          <text class="tiny" x="75" y="411" text-anchor="middle">...</text>
+          <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 122 406 L 148 406"></path>
+          <rect class="map-row-new" x="156" y="390" width="78" height="32"></rect>
+          <text class="tiny" x="195" y="411" text-anchor="middle">...</text>
+        </g>
+        <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 133 505 L 133 560"></path>
+        <text class="small" x="133" y="590" text-anchor="middle" fill="var(--teal)">发送服务器</text>
+      </g>
+      <line class="bottom-rule" x1="1066" y1="755" x2="1314" y2="755"></line>
+      <text class="caption" x="1189" y="803" text-anchor="middle">生成密文映射</text>
+
+      <!-- Stage 5: refresh server ciphertext -->
+      <g transform="translate(1395 190)">
+        <text class="small" x="120" y="36" text-anchor="middle" fill="var(--teal)">服务器</text>
+        <path class="server" d="M 35 130 C 35 100, 205 100, 205 130 L 205 408 C 205 438, 35 438, 35 408 Z"></path>
+        <ellipse class="server" cx="120" cy="130" rx="85" ry="28"></ellipse>
+        <text class="tiny" x="78" y="182" text-anchor="middle">旧密文</text>
+        <text class="tiny" x="164" y="182" text-anchor="middle" fill="var(--teal)">新密文</text>
+
+        <rect class="map-row" x="54" y="205" width="64" height="30"></rect>
+        <text class="tiny" x="86" y="225" text-anchor="middle">L3,s5</text>
+        <rect class="map-row-new" x="142" y="205" width="64" height="30"></rect>
+        <text class="tiny" x="174" y="225" text-anchor="middle">L4,s5</text>
+
+        <rect class="map-row" x="54" y="250" width="64" height="30"></rect>
+        <text class="tiny" x="86" y="270" text-anchor="middle">L3,s6</text>
+        <rect class="map-row-new" x="142" y="250" width="64" height="30"></rect>
+        <text class="tiny" x="174" y="270" text-anchor="middle">L4,s6</text>
+
+        <rect class="map-row" x="54" y="295" width="64" height="30"></rect>
+        <text class="tiny" x="86" y="315" text-anchor="middle">L4,s9</text>
+        <rect class="map-row-new" x="142" y="295" width="64" height="30"></rect>
+        <text class="tiny" x="174" y="315" text-anchor="middle">L5,s9</text>
+
+        <rect class="map-row" x="54" y="340" width="64" height="30"></rect>
+        <text class="tiny" x="86" y="360" text-anchor="middle">...</text>
+        <rect class="map-row-new" x="142" y="340" width="64" height="30"></rect>
+        <text class="tiny" x="174" y="360" text-anchor="middle">...</text>
+
+        <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 118 470 C 150 440, 180 452, 176 486 C 172 520, 132 520, 112 495"></path>
+        <path class="thin-arrow-teal" marker-end="url(#arrow-teal)" d="M 118 470 C 88 500, 68 484, 76 456 C 84 428, 116 434, 132 452"></path>
+
+        <circle cx="82" cy="575" r="24" fill="#fff" stroke="var(--teal)" stroke-width="3"></circle>
+        <path d="M 70 575 L 79 584 L 96 565" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <text class="small" x="142" y="582" text-anchor="middle" fill="var(--teal)">完成更新</text>
+      </g>
+      <line class="bottom-rule" x1="1405" y1="755" x2="1628" y2="755"></line>
+      <text class="caption" x="1516" y="803" text-anchor="middle">批量刷新</text>
+    </svg>
+  </main>
+</body>
+</html>

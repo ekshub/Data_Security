@@ -1,0 +1,6 @@
+FH-OPE capacity sensitivity experiment
+capacity repeat leaves splits updates max_equal_labels range_hits
+       2     24     17     11     160               12         26
+       3     24     13      7     112                8         26
+       4     24     11      5      83                6         26
+       6     24      9      3      58                4         26

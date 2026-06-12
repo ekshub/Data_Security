@@ -1,0 +1,240 @@
+FH-OPE repeated-value insertion experiment
+leaf capacity = 3
+repeated plaintext value = 42
+
+[01] insert value=10 => ciphertext=(label=100, serial=1)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+
+[02] insert value=25 => ciphertext=(label=200, serial=2)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+
+[03] insert value=60 => ciphertext=(label=300, serial=3)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 60 label= 300 fill=1/3 serials=[3]
+
+[04] insert value=42 => ciphertext=(label=300, serial=4)
+  relabel: encoding labels were refreshed to preserve order
+  updated old ciphertext labels:
+    value=60 serial=3: label 300 -> 400
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=1/3 serials=[4]
+    leaf#03 value= 60 label= 400 fill=1/3 serials=[3]
+  equality token labels for 42: [300]
+  server equality hits: [4]
+
+[05] insert value=42 => ciphertext=(label=300, serial=5)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=2/3 serials=[4,5]
+    leaf#03 value= 60 label= 400 fill=1/3 serials=[3]
+  equality token labels for 42: [300]
+  server equality hits: [4, 5]
+
+[06] insert value=42 => ciphertext=(label=300, serial=6)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=3/3 serials=[4,5,6]
+    leaf#03 value= 60 label= 400 fill=1/3 serials=[3]
+  equality token labels for 42: [300]
+  server equality hits: [4, 5, 6]
+
+[07] insert value=42 => ciphertext=(label=300, serial=7)
+  split: all leaves for this value were full; created an adjacent leaf
+  relabel: encoding labels were refreshed to preserve order
+  updated old ciphertext labels:
+    value=42 serial=5: label 300 -> 400
+    value=42 serial=6: label 300 -> 400
+    value=60 serial=3: label 400 -> 500
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=2/3 serials=[4,7]
+    leaf#03 value= 42 label= 400 fill=2/3 serials=[5,6]
+    leaf#04 value= 60 label= 500 fill=1/3 serials=[3]
+  equality token labels for 42: [300, 400]
+  server equality hits: [4, 5, 6, 7]
+
+[08] insert value=42 => ciphertext=(label=300, serial=8)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=3/3 serials=[4,7,8]
+    leaf#03 value= 42 label= 400 fill=2/3 serials=[5,6]
+    leaf#04 value= 60 label= 500 fill=1/3 serials=[3]
+  equality token labels for 42: [300, 400]
+  server equality hits: [4, 5, 6, 7, 8]
+
+[09] insert value=42 => ciphertext=(label=400, serial=9)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=3/3 serials=[4,7,8]
+    leaf#03 value= 42 label= 400 fill=3/3 serials=[5,6,9]
+    leaf#04 value= 60 label= 500 fill=1/3 serials=[3]
+  equality token labels for 42: [300, 400]
+  server equality hits: [4, 5, 6, 7, 8, 9]
+
+[10] insert value=42 => ciphertext=(label=300, serial=10)
+  split: all leaves for this value were full; created an adjacent leaf
+  relabel: encoding labels were refreshed to preserve order
+  updated old ciphertext labels:
+    value=42 serial=7: label 300 -> 400
+    value=42 serial=8: label 300 -> 400
+    value=42 serial=5: label 400 -> 500
+    value=42 serial=6: label 400 -> 500
+    value=42 serial=9: label 400 -> 500
+    value=60 serial=3: label 500 -> 600
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=2/3 serials=[4,10]
+    leaf#03 value= 42 label= 400 fill=2/3 serials=[7,8]
+    leaf#04 value= 42 label= 500 fill=3/3 serials=[5,6,9]
+    leaf#05 value= 60 label= 600 fill=1/3 serials=[3]
+  equality token labels for 42: [300, 400, 500]
+  server equality hits: [4, 5, 6, 7, 8, 9, 10]
+
+[11] insert value=42 => ciphertext=(label=300, serial=11)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=3/3 serials=[4,10,11]
+    leaf#03 value= 42 label= 400 fill=2/3 serials=[7,8]
+    leaf#04 value= 42 label= 500 fill=3/3 serials=[5,6,9]
+    leaf#05 value= 60 label= 600 fill=1/3 serials=[3]
+  equality token labels for 42: [300, 400, 500]
+  server equality hits: [4, 5, 6, 7, 8, 9, 10, 11]
+
+[12] insert value=42 => ciphertext=(label=400, serial=12)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=3/3 serials=[4,10,11]
+    leaf#03 value= 42 label= 400 fill=3/3 serials=[7,8,12]
+    leaf#04 value= 42 label= 500 fill=3/3 serials=[5,6,9]
+    leaf#05 value= 60 label= 600 fill=1/3 serials=[3]
+  equality token labels for 42: [300, 400, 500]
+  server equality hits: [4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+[13] insert value=42 => ciphertext=(label=300, serial=13)
+  split: all leaves for this value were full; created an adjacent leaf
+  relabel: encoding labels were refreshed to preserve order
+  updated old ciphertext labels:
+    value=42 serial=10: label 300 -> 400
+    value=42 serial=11: label 300 -> 400
+    value=42 serial=7: label 400 -> 500
+    value=42 serial=8: label 400 -> 500
+    value=42 serial=12: label 400 -> 500
+    value=42 serial=5: label 500 -> 600
+    value=42 serial=6: label 500 -> 600
+    value=42 serial=9: label 500 -> 600
+    value=60 serial=3: label 600 -> 700
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=2/3 serials=[4,13]
+    leaf#03 value= 42 label= 400 fill=2/3 serials=[10,11]
+    leaf#04 value= 42 label= 500 fill=3/3 serials=[7,8,12]
+    leaf#05 value= 42 label= 600 fill=3/3 serials=[5,6,9]
+    leaf#06 value= 60 label= 700 fill=1/3 serials=[3]
+  equality token labels for 42: [300, 400, 500, 600]
+  server equality hits: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+
+[14] insert value=42 => ciphertext=(label=300, serial=14)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=3/3 serials=[4,13,14]
+    leaf#03 value= 42 label= 400 fill=2/3 serials=[10,11]
+    leaf#04 value= 42 label= 500 fill=3/3 serials=[7,8,12]
+    leaf#05 value= 42 label= 600 fill=3/3 serials=[5,6,9]
+    leaf#06 value= 60 label= 700 fill=1/3 serials=[3]
+  equality token labels for 42: [300, 400, 500, 600]
+  server equality hits: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+
+[15] insert value=42 => ciphertext=(label=400, serial=15)
+  encoding tree:
+    leaf#00 value= 10 label= 100 fill=1/3 serials=[1]
+    leaf#01 value= 25 label= 200 fill=1/3 serials=[2]
+    leaf#02 value= 42 label= 300 fill=3/3 serials=[4,13,14]
+    leaf#03 value= 42 label= 400 fill=3/3 serials=[10,11,15]
+    leaf#04 value= 42 label= 500 fill=3/3 serials=[7,8,12]
+    leaf#05 value= 42 label= 600 fill=3/3 serials=[5,6,9]
+    leaf#06 value= 60 label= 700 fill=1/3 serials=[3]
+  equality token labels for 42: [300, 400, 500, 600]
+  server equality hits: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+
+[16] insert value=5 => ciphertext=(label=100, serial=16)
+  relabel: encoding labels were refreshed to preserve order
+  updated old ciphertext labels:
+    value=10 serial=1: label 100 -> 200
+    value=25 serial=2: label 200 -> 300
+    value=42 serial=4: label 300 -> 400
+    value=42 serial=13: label 300 -> 400
+    value=42 serial=14: label 300 -> 400
+    value=42 serial=10: label 400 -> 500
+    value=42 serial=11: label 400 -> 500
+    value=42 serial=15: label 400 -> 500
+    value=42 serial=7: label 500 -> 600
+    value=42 serial=8: label 500 -> 600
+    value=42 serial=12: label 500 -> 600
+    value=42 serial=5: label 600 -> 700
+    value=42 serial=6: label 600 -> 700
+    value=42 serial=9: label 600 -> 700
+    value=60 serial=3: label 700 -> 800
+  encoding tree:
+    leaf#00 value=  5 label= 100 fill=1/3 serials=[16]
+    leaf#01 value= 10 label= 200 fill=1/3 serials=[1]
+    leaf#02 value= 25 label= 300 fill=1/3 serials=[2]
+    leaf#03 value= 42 label= 400 fill=3/3 serials=[4,13,14]
+    leaf#04 value= 42 label= 500 fill=3/3 serials=[10,11,15]
+    leaf#05 value= 42 label= 600 fill=3/3 serials=[7,8,12]
+    leaf#06 value= 42 label= 700 fill=3/3 serials=[5,6,9]
+    leaf#07 value= 60 label= 800 fill=1/3 serials=[3]
+
+[17] insert value=90 => ciphertext=(label=900, serial=17)
+  encoding tree:
+    leaf#00 value=  5 label= 100 fill=1/3 serials=[16]
+    leaf#01 value= 10 label= 200 fill=1/3 serials=[1]
+    leaf#02 value= 25 label= 300 fill=1/3 serials=[2]
+    leaf#03 value= 42 label= 400 fill=3/3 serials=[4,13,14]
+    leaf#04 value= 42 label= 500 fill=3/3 serials=[10,11,15]
+    leaf#05 value= 42 label= 600 fill=3/3 serials=[7,8,12]
+    leaf#06 value= 42 label= 700 fill=3/3 serials=[5,6,9]
+    leaf#07 value= 60 label= 800 fill=1/3 serials=[3]
+    leaf#08 value= 90 label= 900 fill=1/3 serials=[17]
+
+Final order by ciphertext label:
+  row16:(100, 16) row1:(200, 1) row2:(300, 2) row4:(400, 4) row13:(400, 13) row14:(400, 14) row10:(500, 10) row11:(500, 11) row15:(500, 15) row7:(600, 7) row8:(600, 8) row12:(600, 12) row5:(700, 5) row6:(700, 6) row9:(700, 9) row3:(800, 3) row17:(900, 17)
+
+Range query demo: 20 <= plaintext <= 70
+  range token labels: (300, 800)
+  server candidate rows: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+
+Client-side decryption check:
+  row16 ciphertext=(100, 16) -> 5
+  row01 ciphertext=(200, 1) -> 10
+  row02 ciphertext=(300, 2) -> 25
+  row04 ciphertext=(400, 4) -> 42
+  row13 ciphertext=(400, 13) -> 42
+  row14 ciphertext=(400, 14) -> 42
+  row10 ciphertext=(500, 10) -> 42
+  row11 ciphertext=(500, 11) -> 42
+  row15 ciphertext=(500, 15) -> 42
+  row07 ciphertext=(600, 7) -> 42
+  row08 ciphertext=(600, 8) -> 42
+  row12 ciphertext=(600, 12) -> 42
+  row05 ciphertext=(700, 5) -> 42
+  row06 ciphertext=(700, 6) -> 42
+  row09 ciphertext=(700, 9) -> 42
+  row03 ciphertext=(800, 3) -> 60
+  row17 ciphertext=(900, 17) -> 90

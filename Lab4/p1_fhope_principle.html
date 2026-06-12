@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FH-OPE 频率隐藏原理图</title>
+  <style>
+    :root {
+      --blue: #174f9a;
+      --blue-soft: #eaf3ff;
+      --blue-line: #1f5fb5;
+      --teal: #087a80;
+      --teal-soft: #e9f8f7;
+      --teal-line: #0a7f85;
+      --ink: #1f2933;
+      --muted: #5b6673;
+      --grid: #d3d9df;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #ffffff;
+      font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+    }
+
+    .figure {
+      width: min(1400px, 96vw);
+      aspect-ratio: 16 / 10;
+      background: #fff;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .panel-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .axis-label,
+    .plain-label {
+      font-size: 25px;
+      font-weight: 600;
+      fill: var(--ink);
+    }
+
+    .side-label {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .vertical-label {
+      font-size: 22px;
+      font-weight: 600;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: 0.08em;
+    }
+
+    .node-text {
+      font-family: "Times New Roman", "Noto Serif CJK SC", serif;
+      font-size: 28px;
+      font-style: italic;
+      fill: #111827;
+    }
+
+    .cipher-text {
+      font-family: "Times New Roman", serif;
+      font-size: 24px;
+      font-style: italic;
+      fill: #111827;
+    }
+
+    .plain-node {
+      stroke-width: 1.4;
+      rx: 8;
+    }
+
+    .axis {
+      stroke: #111827;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+    }
+
+    .divider {
+      stroke: #c7cdd4;
+      stroke-width: 1.3;
+      stroke-dasharray: 4 4;
+    }
+
+    .bracket {
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+    }
+
+    .encoding-band {
+      fill: none;
+      stroke: var(--teal-line);
+      stroke-width: 1.8;
+      stroke-dasharray: 7 8;
+      rx: 10;
+    }
+
+    .arrow {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+  <main class="figure" aria-label="确定性 OPE 与 FH-OPE 频率隐藏对比图">
+    <svg viewBox="0 0 1400 875" role="img">
+      <defs>
+        <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.6" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--blue-line)"></path>
+        </marker>
+        <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.6" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--teal-line)"></path>
+        </marker>
+      </defs>
+
+      <!-- panel separator -->
+      <line class="divider" x1="700" y1="30" x2="700" y2="845"></line>
+
+      <!-- panel headings, kept compact and aligned with the reference layout -->
+      <rect x="225" y="38" width="300" height="68" rx="7" fill="#fff" stroke="var(--blue)" stroke-width="1.8"></rect>
+      <text class="panel-title" x="375" y="82" text-anchor="middle" fill="var(--blue)">确定性 OPE</text>
+
+      <rect x="910" y="38" width="280" height="68" rx="7" fill="#fff" stroke="var(--teal)" stroke-width="1.8"></rect>
+      <text class="panel-title" x="1050" y="82" text-anchor="middle" fill="var(--teal)">FH-OPE</text>
+
+      <!-- left panel labels -->
+      <text class="plain-label" x="120" y="185" text-anchor="middle">明文</text>
+      <text class="axis-label" x="555" y="185" text-anchor="middle">密文顺序</text>
+
+      <!-- right panel labels -->
+      <text class="plain-label" x="850" y="185" text-anchor="middle">明文</text>
+      <text class="axis-label" x="1220" y="185" text-anchor="middle">密文顺序</text>
+
+      <!-- deterministic OPE plaintext nodes -->
+      <g id="left-plain" stroke="var(--blue)" fill="var(--blue-soft)">
+        <rect class="plain-node" x="120" y="250" width="86" height="82"></rect>
+        <rect class="plain-node" x="120" y="350" width="86" height="82"></rect>
+        <rect class="plain-node" x="120" y="450" width="86" height="82"></rect>
+        <rect class="plain-node" x="120" y="550" width="86" height="82"></rect>
+        <rect class="plain-node" x="120" y="650" width="86" height="82"></rect>
+        <rect class="plain-node" x="120" y="750" width="86" height="82"></rect>
+      </g>
+      <g class="node-text" text-anchor="middle">
+        <text x="163" y="302">v<tspan baseline-shift="sub" font-size="18">1</tspan></text>
+        <text x="163" y="402">v<tspan baseline-shift="sub" font-size="18">2</tspan></text>
+        <text x="163" y="502">v<tspan baseline-shift="sub" font-size="18">3</tspan></text>
+        <text x="163" y="602">v<tspan baseline-shift="sub" font-size="18">3</tspan></text>
+        <text x="163" y="702">v<tspan baseline-shift="sub" font-size="18">3</tspan></text>
+        <text x="163" y="802">v<tspan baseline-shift="sub" font-size="18">5</tspan></text>
+      </g>
+
+      <!-- left same-value bracket -->
+      <path class="bracket" stroke="var(--blue-line)"
+            d="M 94 453 C 82 453 82 453 82 470 L 82 716 C 82 732 82 732 94 732"></path>
+      <text class="vertical-label" x="42" y="560" text-anchor="middle" fill="var(--blue-line)">相同值</text>
+
+      <!-- deterministic ciphertext axis -->
+      <line class="axis" x1="565" y1="220" x2="565" y2="820"></line>
+      <path d="M 565 203 L 557 222 L 573 222 Z" fill="#111827"></path>
+      <g fill="var(--blue-line)">
+        <circle cx="565" cy="291" r="7"></circle>
+        <circle cx="565" cy="391" r="7"></circle>
+        <circle cx="565" cy="491" r="7"></circle>
+        <circle cx="565" cy="591" r="7"></circle>
+        <circle cx="565" cy="741" r="7"></circle>
+        <circle cx="565" cy="816" r="7"></circle>
+      </g>
+      <g class="cipher-text">
+        <text x="592" y="300">c<tspan baseline-shift="sub" font-size="16">1</tspan></text>
+        <text x="592" y="400">c<tspan baseline-shift="sub" font-size="16">2</tspan></text>
+        <text x="592" y="500">c<tspan baseline-shift="sub" font-size="16">3</tspan></text>
+        <text x="592" y="600">c<tspan baseline-shift="sub" font-size="16">4</tspan></text>
+        <text x="592" y="750">c<tspan baseline-shift="sub" font-size="16">5</tspan></text>
+        <text x="592" y="825">c<tspan baseline-shift="sub" font-size="16">6</tspan></text>
+      </g>
+
+      <!-- deterministic arrows: endpoints are exact axis nodes -->
+      <path class="arrow" stroke="var(--blue-line)" marker-end="url(#arrow-blue)"
+            d="M 206 291 C 315 291, 450 291, 557 291"></path>
+      <path class="arrow" stroke="var(--blue-line)" marker-end="url(#arrow-blue)"
+            d="M 206 391 C 315 391, 450 391, 557 391"></path>
+      <path class="arrow" stroke="var(--blue-line)" marker-end="url(#arrow-blue)"
+            d="M 206 491 C 328 491, 445 575, 557 590"></path>
+      <path class="arrow" stroke="var(--blue-line)" marker-end="url(#arrow-blue)"
+            d="M 206 591 C 330 591, 445 591, 557 591"></path>
+      <path class="arrow" stroke="var(--blue-line)" marker-end="url(#arrow-blue)"
+            d="M 206 691 C 328 691, 445 607, 557 592"></path>
+      <path class="arrow" stroke="var(--blue-line)" marker-end="url(#arrow-blue)"
+            d="M 206 791 C 315 791, 450 755, 557 741"></path>
+
+      <!-- right panel plaintext nodes -->
+      <g id="right-plain" stroke="var(--teal)" fill="var(--teal-soft)">
+        <rect class="plain-node" x="815" y="250" width="86" height="82"></rect>
+        <rect class="plain-node" x="815" y="350" width="86" height="82"></rect>
+        <rect class="plain-node" x="815" y="450" width="86" height="82"></rect>
+        <rect class="plain-node" x="815" y="550" width="86" height="82"></rect>
+        <rect class="plain-node" x="815" y="650" width="86" height="82"></rect>
+        <rect class="plain-node" x="815" y="750" width="86" height="82"></rect>
+      </g>
+      <g class="node-text" text-anchor="middle">
+        <text x="858" y="302">v<tspan baseline-shift="sub" font-size="18">1</tspan></text>
+        <text x="858" y="402">v<tspan baseline-shift="sub" font-size="18">2</tspan></text>
+        <text x="858" y="502">v<tspan baseline-shift="sub" font-size="18">3</tspan></text>
+        <text x="858" y="602">v<tspan baseline-shift="sub" font-size="18">3</tspan></text>
+        <text x="858" y="702">v<tspan baseline-shift="sub" font-size="18">3</tspan></text>
+        <text x="858" y="802">v<tspan baseline-shift="sub" font-size="18">5</tspan></text>
+      </g>
+
+      <!-- right same-value bracket -->
+      <path class="bracket" stroke="var(--teal-line)"
+            d="M 789 453 C 777 453 777 453 777 470 L 777 716 C 777 732 777 732 789 732"></path>
+      <text class="vertical-label" x="735" y="560" text-anchor="middle" fill="var(--teal-line)">相同值</text>
+
+      <!-- FH-OPE ciphertext axis -->
+      <line class="axis" x1="1210" y1="220" x2="1210" y2="820"></line>
+      <path d="M 1210 203 L 1202 222 L 1218 222 Z" fill="#111827"></path>
+      <rect class="encoding-band" x="1183" y="527" width="74" height="184"></rect>
+      <text class="side-label" x="1290" y="530" text-anchor="start" fill="var(--teal-line)">相邻编码</text>
+
+      <g fill="var(--teal-line)">
+        <circle cx="1210" cy="291" r="7"></circle>
+        <circle cx="1210" cy="391" r="7"></circle>
+        <circle cx="1210" cy="491" r="7"></circle>
+        <circle cx="1210" cy="541" r="7"></circle>
+        <circle cx="1210" cy="591" r="7"></circle>
+        <circle cx="1210" cy="641" r="7"></circle>
+        <circle cx="1210" cy="741" r="7"></circle>
+        <circle cx="1210" cy="816" r="7"></circle>
+      </g>
+      <g class="cipher-text">
+        <text x="1237" y="300">c<tspan baseline-shift="sub" font-size="16">1</tspan></text>
+        <text x="1237" y="400">c<tspan baseline-shift="sub" font-size="16">2</tspan></text>
+        <text x="1237" y="500">c<tspan baseline-shift="sub" font-size="16">3</tspan></text>
+        <text x="1264" y="550">c<tspan baseline-shift="sub" font-size="16">4</tspan></text>
+        <text x="1264" y="600">c<tspan baseline-shift="sub" font-size="16">5</tspan></text>
+        <text x="1264" y="650">c<tspan baseline-shift="sub" font-size="16">6</tspan></text>
+        <text x="1237" y="750">c<tspan baseline-shift="sub" font-size="16">7</tspan></text>
+        <text x="1237" y="825">c<tspan baseline-shift="sub" font-size="16">8</tspan></text>
+      </g>
+
+      <!-- FH-OPE arrows: repeated value maps to adjacent encodings c4, c5, c6 -->
+      <path class="arrow" stroke="var(--teal-line)" marker-end="url(#arrow-teal)"
+            d="M 901 291 C 1005 291, 1105 291, 1202 291"></path>
+      <path class="arrow" stroke="var(--teal-line)" marker-end="url(#arrow-teal)"
+            d="M 901 391 C 1005 391, 1105 391, 1202 391"></path>
+      <path class="arrow" stroke="var(--teal-line)" marker-end="url(#arrow-teal)"
+            d="M 901 491 C 1000 491, 1110 520, 1202 541"></path>
+      <path class="arrow" stroke="var(--teal-line)" marker-end="url(#arrow-teal)"
+            d="M 901 591 C 1005 591, 1105 591, 1202 591"></path>
+      <path class="arrow" stroke="var(--teal-line)" marker-end="url(#arrow-teal)"
+            d="M 901 691 C 1000 691, 1110 662, 1202 641"></path>
+      <path class="arrow" stroke="var(--teal-line)" marker-end="url(#arrow-teal)"
+            d="M 901 791 C 1005 791, 1105 755, 1202 741"></path>
+    </svg>
+  </main>
+</body>
+</html>
